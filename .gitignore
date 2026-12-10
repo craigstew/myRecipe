@@ -13,3 +13,12 @@ node_modules/
 out/
 coverage/
 *.tsbuildinfo
+
+# macOS
+.DS_Store
+
+# Environment and local secrets
+.env
+.env.*
+appsettings.Development.json
+appsettings.Local.json
