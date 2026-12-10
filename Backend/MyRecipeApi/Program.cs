@@ -3,14 +3,27 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddSwaggerGen();
 
-builder.Services.AddHttpClient<ICategoryRecipeRepository, CategoryRecipeRepository>(client =>
+builder.Services.AddHttpClient("RecipeApi", client =>
 {
     client.BaseAddress = new Uri(
         builder.Configuration.GetConnectionString("RECIPEAPI")
     );
 });
 
+builder.Services.AddScoped<ICategoryRecipeRepository>(serviceProvider =>
+    new CategoryRecipeRepository(
+        serviceProvider.GetRequiredService<IHttpClientFactory>().CreateClient("RecipeApi")
+    )
+);
+
+builder.Services.AddScoped<IRecipeRepository>(serviceProvider =>
+    new RecipeRepository(
+        serviceProvider.GetRequiredService<IHttpClientFactory>().CreateClient("RecipeApi")
+    )
+);
+
 builder.Services.AddScoped<ICategoryRecipeService, CategoryRecipeService>();
+builder.Services.AddScoped<IRecipeService, RecipeService>();
 
 var app = builder.Build();
 
