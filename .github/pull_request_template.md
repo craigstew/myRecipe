@@ -7,16 +7,16 @@ Please include a summary of the changes and the related issue. Please also inclu
 Closes: # (issue)
 
 # Type of change
-- [ ] Bug fix (change which fixes an issue)
-- [ ] New feature (change which adds functionality)
+- [] Bug fix (change which fixes an issue)
+- [] New feature (change which adds functionality)
 
 # Checklist:
-- [ ] My code follows the style guidelines of this project
-- [ ] I have performed a self-review of my code
-- [ ] I have commented my code, particularly in hard-to-understand areas
-- [ ] I have made corresponding changes to the documentation
-- [ ] My changes generate no new warnings
-- [ ] New and existing unit tests pass locally with my changes
+- [] My code follows the style guidelines of this project
+- [] I have performed a self-review of my code
+- [] I have commented my code, particularly in hard-to-understand areas
+- [] I have made corresponding changes to the documentation
+- [] My changes generate no new warnings
+- [] New and existing unit tests pass locally with my changes
 
 # Mentions
 @nikki-w @craigstew @jracines-root @SubstellarD3V @ameliapeters1 @OsmanElyas @Minixlip
