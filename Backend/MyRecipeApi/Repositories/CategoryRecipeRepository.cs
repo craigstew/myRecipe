@@ -21,6 +21,4 @@ public class CategoryRecipeRepository: ICategoryRecipeRepository
 
         return response?.Meals ?? new List<CategoryRecipe>();
     }
-    
-    
 }
