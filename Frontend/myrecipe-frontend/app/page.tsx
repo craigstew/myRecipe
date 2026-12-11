@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import HomeRecipeCarousel from './components/HomeRecipeCarousel';
 import SearchRecipeName from './components/SearchRecipeName';
 import { FaHeart } from 'react-icons/fa';
+import Link from 'next/link';
 
 type ApiRecipe = {
   idMeal: string;
@@ -63,13 +64,16 @@ export default function Home() {
               seafood cookbook.
             </p>
           </div>
-          <button
-            type="button"
+          <Link
+            href={'/signup'}
             className="inline-flex min-h-12 w-full shrink-0 cursor-pointer items-center justify-center gap-2.5 rounded-xl bg-[#f4fbf7] px-5 py-3 text-center text-sm leading-snug font-semibold text-[#174c40] transition-colors hover:bg-[#e2f3e9] active:bg-[#d4ebe0] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white md:w-auto"
           >
-            <FaHeart aria-hidden="true" className="size-4 shrink-0" />
+            <FaHeart
+              aria-hidden="true"
+              className="size-4 shrink-0"
+            />
             <span>Create my free account</span>
-          </button>
+          </Link>
         </section>
       </div>
     </main>
