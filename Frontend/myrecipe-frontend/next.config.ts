@@ -5,6 +5,9 @@ const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
   },
+  images: {
+    remotePatterns: [new URL("https://www.themealdb.com/images/media/meals/**")],
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
