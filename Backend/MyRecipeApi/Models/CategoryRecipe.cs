@@ -1,3 +1,5 @@
+namespace Models.CategoryRecipe;
+
 public class CategoryRecipe
 {
     public string IdMeal { get; set; }
