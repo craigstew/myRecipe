@@ -1,8 +1,13 @@
+using Microsoft.EntityFrameworkCore;
+using myRecipeApi.Contexts;
+
+
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 builder.Services.AddSwaggerGen();
-
+builder.Services.AddDbContext<myRecipeDbContext>(options => options.UseNpgsql(builder.Configuration.GetConnectionString("RecipeDatabase")));
 builder.Services.AddHttpClient("RecipeApi", client =>
 {
     client.BaseAddress = new Uri(

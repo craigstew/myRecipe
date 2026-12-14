@@ -1,9 +1,6 @@
 # Backend
 
-PLEASE!! From the appsettings.Example.Development.json, add the following lines to your appsettings.Development.json:
-
-```
-"ConnectionStrings": {
-"recipeAPI": "https://www.themealdb.com/api/json/v1/1/"
-}
-```
+To set up database locally:
+-Copy `appsettings.Example.Development.json` to `appsettings.Development.json` and fill in your Postgres password
+-Create a `myrecipe` database and a `recipe` user in Postgres
+-Run `dotnet ef database update` from `Backend/MyRecipeApi`
