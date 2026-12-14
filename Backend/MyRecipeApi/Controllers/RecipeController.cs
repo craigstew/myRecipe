@@ -19,8 +19,8 @@ public class RecipeController : ControllerBase, IRecipeController
     [HttpGet("recipes/{id}")]
     public async Task<IActionResult> GetSeafoodById(int id)
     {
-        var seafoodMealById = await _recipeService.GetSeafoodRecipeById(id);
-        return Ok(seafoodMealById);
+        var seafoodMeal = await _recipeService.GetSeafoodRecipeById(id);
+        return seafoodMeal is null ? NotFound() : Ok(seafoodMeal);
     }
     
 }
