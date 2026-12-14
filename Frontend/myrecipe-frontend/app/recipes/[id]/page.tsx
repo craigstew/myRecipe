@@ -15,6 +15,7 @@ type Recipe = {
 function normalizeInstructionParagraphs(instructions: string | null): string[] {
   return (instructions ?? '')
     .replace(/\r\n?/g, '\n')
+    // Only genuine blank-line breaks create timeline entries.
     .split(/\n[ \t]*\n+/)
     .map((paragraph) =>
       paragraph

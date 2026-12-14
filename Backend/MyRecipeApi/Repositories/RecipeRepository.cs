@@ -19,6 +19,7 @@ public class RecipeRepository: IRecipeRepository
                 $"lookup.php?i={id}"
         );
 
+        // TheMealDB wraps lookup results in Meals; expose the selected recipe itself.
         return response?.Meals?.FirstOrDefault();
     }
 }
