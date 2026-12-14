@@ -35,7 +35,7 @@ async function SeafoodRecipes() {
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-[#f6f9f7] text-[#172d29]">
+    <main className="flex-1 bg-[#f6f9f7] text-[#172d29]">
       <div className="mx-auto flex flex-col gap-10 px-5 pt-12 pb-10 sm:gap-14 sm:px-8 sm:pt-16 lg:pt-20">
         <div className="flex max-w-3xl flex-col gap-3 sm:gap-4">
           <h1 className="text-4xl leading-[1.05] font-bold tracking-tight text-balance sm:text-7xl lg:text-8xl">
