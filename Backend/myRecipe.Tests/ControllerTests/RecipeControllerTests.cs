@@ -33,7 +33,7 @@ public class RecipeControllerTests
     public void GetSeafoodRecipeById_ReturnsNotFoundResult_WithInvalidId()
     {
         int inputId = 99999999;
-        List<Recipe>? expectedServiceReturn = new List<Recipe>();
+        Recipe? expectedServiceReturn = null;
 
         _mockService.Setup(
             mock => mock.GetSeafoodRecipeById(inputId)
@@ -50,10 +50,8 @@ public class RecipeControllerTests
     {
     int inputId = 52764;
 
-    List<Recipe>? expectedServiceReturn = new List<Recipe>()
+    Recipe expectedServiceReturn = new Recipe
     {
-        new Recipe
-        {
             IdMeal = "52764",
             StrMeal = "Garides Saganaki",
             StrCategory = "Seafood",
@@ -78,7 +76,6 @@ public class RecipeControllerTests
             StrMeasure6 = "1 (400g) tin",
             StrMeasure7 = "1/2 teaspoon",
             StrMeasure8 = "1 (200g) pack"
-        }
     };
 
     _mockService.Setup(
