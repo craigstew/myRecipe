@@ -25,24 +25,26 @@ async function SeafoodRecipes() {
     href: `/recipes/${recipe.idMeal}`,
   }));
 
-  return <HomeRecipeCarousel recipes={recipes} />;
+  return (
+    <>
+      <SearchRecipeName recipes={recipes} />
+      <HomeRecipeCarousel recipes={recipes} />
+    </>
+  );
 }
 
 export default function Home() {
   return (
     <main className="min-h-screen bg-[#f6f9f7] text-[#172d29]">
       <div className="mx-auto flex flex-col gap-10 px-5 pt-12 pb-10 sm:gap-14 sm:px-8 sm:pt-16 lg:pt-20">
-        <div className="flex flex-col gap-6 sm:gap-8">
-          <div className="flex max-w-3xl flex-col gap-3 sm:gap-4">
-            <h1 className="text-4xl leading-[1.05] font-bold tracking-tight text-balance sm:text-7xl lg:text-8xl">
-              A little inspiration from the sea.
-            </h1>
-            <p className="max-w-2xl text-base leading-relaxed text-[#4b615a] sm:text-lg">
-              Find a seafood recipe, open the details and save the ones you
-              love.
-            </p>
-          </div>
-          <SearchRecipeName />
+        <div className="flex max-w-3xl flex-col gap-3 sm:gap-4">
+          <h1 className="text-4xl leading-[1.05] font-bold tracking-tight text-balance sm:text-7xl lg:text-8xl">
+            A little inspiration from the sea.
+          </h1>
+          <p className="max-w-2xl text-base leading-relaxed text-[#4b615a] sm:text-lg">
+            Find a seafood recipe, open the details and save the ones you
+            love.
+          </p>
         </div>
 
         <Suspense fallback={<p>Loading recipes…</p>}>
