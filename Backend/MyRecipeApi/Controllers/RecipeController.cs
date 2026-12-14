@@ -19,15 +19,8 @@ public class RecipeController : ControllerBase, IRecipeController
     [HttpGet("recipes/{id}")]
     public async Task<IActionResult> GetSeafoodById(int id)
     {
-        var seafoodMealById = await _recipeService.GetSeafoodRecipeById(id);
-
-        // Add check so that an empty list or non-existent id returns a NotFoundReult
-        if (seafoodMealById == null || seafoodMealById.Count == 0)
-    {
-        return NotFound();
-    }
-    
-        return Ok(seafoodMealById);
+        var seafoodMeal = await _recipeService.GetSeafoodRecipeById(id);
+        return seafoodMeal is null ? NotFound() : Ok(seafoodMeal);
     }
     
 }

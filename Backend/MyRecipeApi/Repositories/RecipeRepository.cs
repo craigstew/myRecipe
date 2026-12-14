@@ -1,6 +1,6 @@
 public interface IRecipeRepository
 {
-    Task<List<Recipe>> GetSeafoodRecipesById(int id);
+    Task<Recipe?> GetSeafoodRecipeById(int id);
 }
 
 public class RecipeRepository: IRecipeRepository
@@ -12,13 +12,14 @@ public class RecipeRepository: IRecipeRepository
         _httpClient = httpClient;
     }
 
-    public async Task<List<Recipe>>GetSeafoodRecipesById(int id)
+    public async Task<Recipe?> GetSeafoodRecipeById(int id)
     {
         var response = await _httpClient
             .GetFromJsonAsync<RecipeResponse>(
                 $"lookup.php?i={id}"
         );
 
-        return response?.Meals ?? new List<Recipe>();
+        // TheMealDB wraps lookup results in Meals; expose the selected recipe itself.
+        return response?.Meals?.FirstOrDefault();
     }
 }
