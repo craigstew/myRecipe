@@ -1,4 +1,4 @@
-namespace Models.User;
+namespace myRecipeApi.Models;
 
 public class User
 {

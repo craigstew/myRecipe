@@ -1,4 +1,4 @@
-namespace Models.CategoryRecipe;
+namespace myRecipeApi.Models;
 
 public class CategoryRecipe
 {
