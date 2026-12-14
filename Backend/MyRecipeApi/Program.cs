@@ -25,6 +25,9 @@ builder.Services.AddScoped<IRecipeRepository>(serviceProvider =>
 builder.Services.AddScoped<ICategoryRecipeService, CategoryRecipeService>();
 builder.Services.AddScoped<IRecipeService, RecipeService>();
 
+builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IAuthRepository, AuthRepository>();
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())

@@ -22,5 +22,5 @@ public class CategoryRecipeController : ControllerBase, ICategoryRecipeControlle
         var allSeafoodMeals = await _categoryRecipeService.GetSeafoodRecipes();
         return Ok(allSeafoodMeals);
     }
-    
+
 }
