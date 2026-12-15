@@ -1,4 +1,5 @@
 using Moq;
+using myRecipeApi.Models;
 using NUnit.Framework;
 
 public class RecipeServiceTests
@@ -18,13 +19,13 @@ public class RecipeServiceTests
     {
         int inputId = 52764;
         _mockRepository
-            .Setup(repo => repo.GetSeafoodRecipesById(inputId))
-            .ReturnsAsync(new List<Recipe>());
+            .Setup(repo => repo.GetSeafoodRecipeById(inputId))
+            .ReturnsAsync((Recipe?)null);
 
         await _recipeService.GetSeafoodRecipeById(inputId);
 
         _mockRepository.Verify(
-            repo => repo.GetSeafoodRecipesById(inputId), 
+            repo => repo.GetSeafoodRecipeById(inputId),
             Times.Once
         );
     }
@@ -33,40 +34,37 @@ public class RecipeServiceTests
     public async Task GetSeafoodRecipeById_ReturnsRecipes_WhenRepositoryFindsMatch()
     {
         int inputId = 52764;
-        var expectedRecipes = new List<Recipe>
-        {
+        var expectedRecipe =
             new Recipe
             {
                 IdMeal = "52764",
                 StrMeal = "Garides Saganaki",
                 StrCategory = "Seafood",
                 StrArea = "Greek"
-            }
-        };
+            };
 
         _mockRepository
-            .Setup(repo => repo.GetSeafoodRecipesById(inputId))
-            .ReturnsAsync(expectedRecipes);
+            .Setup(repo => repo.GetSeafoodRecipeById(inputId))
+            .ReturnsAsync(expectedRecipe);
 
         var result = await _recipeService.GetSeafoodRecipeById(inputId);
 
         Assert.That(result, Is.Not.Null);
-        Assert.That(result.Count, Is.EqualTo(1));
-        Assert.That(result, Is.EqualTo(expectedRecipes));
+        Assert.That(result, Is.SameAs(expectedRecipe));
     }
 
     [Test]
-    public async Task GetSeafoodRecipeById_ReturnsEmptyList_WhenRepositoryReturnsEmpty()
+    public async Task GetSeafoodRecipeById_ReturnsNull_WhenRepositoryReturnsEmpty()
     {
         int inputId = 99999999;
-        var emptyList = new List<Recipe>();
+
 
         _mockRepository
-            .Setup(repo => repo.GetSeafoodRecipesById(inputId))
-            .ReturnsAsync(emptyList);
+            .Setup(repo => repo.GetSeafoodRecipeById(inputId))
+            .ReturnsAsync((Recipe?)null);
 
         var result = await _recipeService.GetSeafoodRecipeById(inputId);
 
-        Assert.That(result, Is.Empty);
+        Assert.That(result, Is.Null);
     }
 }

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 using NUnit.Framework;
+using myRecipeApi.Models;
 
 public class CategoryRecipeControllerTests
 {
