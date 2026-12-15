@@ -6,6 +6,7 @@ public class MyRecipeDbContext: DbContext
     public DbSet<Recipe> Recipes { get; set; }
     
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+    if (!optionsBuilder.IsConfigured)
     {
         optionsBuilder.UseNpgsql(Utils.CONNECTION_STRING);
     }

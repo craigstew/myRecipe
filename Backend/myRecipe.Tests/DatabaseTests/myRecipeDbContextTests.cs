@@ -10,7 +10,7 @@ public class MyRecipeDbContextTests
     {
         string connectionString = new 
         MyRecipeDbContext().Database.GetConnectionString()!; 
-        string testconnectionstring = connectionString.Replace("Database=MyRecipes;", $"Database=(TEST_DATABASE);");
+        string testconnectionstring = connectionString.Replace("Database=MyRecipes;", $"Database={TEST_DATABASE};");
 
         var options = new DbContextOptionsBuilder<MyRecipeDbContext>().UseNpgsql(testconnectionstring).Options;
         
