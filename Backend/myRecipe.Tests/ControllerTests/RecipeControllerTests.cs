@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
 using Moq;
-using myRecipeApi.Models;
 
 public class RecipeControllerTests
 {
