@@ -6,6 +6,7 @@ using Microsoft.IdentityModel.Tokens;
 public interface IAuthService
 {
     Task<LoginResponse> Login(LoginRequest body);
+    Task<RegisterResponse> Register(RegisterRequest body);
 }
 
 public class AuthService : IAuthService
@@ -27,7 +28,7 @@ public class AuthService : IAuthService
 
         if (user is null || user.Password != body.Password)
         {
-            throw new UnauthorizedAccessException("Invalid Credentials");
+            throw new UnauthorizedAccessException("Invalid Credentials xxxxx");
         }
 
         return new LoginResponse
@@ -41,6 +42,19 @@ public class AuthService : IAuthService
                 Name = user.Name
             }
         };
+    }
+
+    public async Task<RegisterResponse> Register(RegisterRequest body)
+    {
+        var user = await _authRepository.GetUser(body.Email);
+
+        if(user is not null)
+        {
+            throw new UnauthorizedAccessException("Account Already Exists");
+        }
+
+        var register = await _authRepository.RegisterUser(body);
+        return register;
     }
 
     private string GenerateToken(int id)

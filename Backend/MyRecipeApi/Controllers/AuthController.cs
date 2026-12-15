@@ -19,27 +19,38 @@ public class AuthController : ControllerBase, IAuthController
     [HttpPost("login")]
     public async Task<IActionResult> Login([FromBody] LoginRequest body)
     {
-    try
-    {
-        var result = await _authService.Login(body);
+        try
+        {
+            var login = await _authService.Login(body);
 
-        return Ok(result);
-    }
-    catch (UnauthorizedAccessException error)
-    {
-        return Unauthorized(new
+            return Ok(login);
+        }
+        catch (UnauthorizedAccessException error)
         {
-            code = "UNAUTHORISED",
-            message = error.Message
-        });
+            return Unauthorized(new
+            {
+                code = "UNAUTHORISED",
+                message = error.Message
+            });
+        }
     }
-    catch (ArgumentException error)
+
+    [HttpPost("register")]
+    public async Task<IActionResult> Register([FromBody] RegisterRequest body)
     {
-        return BadRequest(new
+        try
         {
-            code = "BAD_REQUEST",
-            message = error.Message
-        });
-    }
+            var register = await _authService.Register(body);
+
+            return Ok(register);
+        }
+        catch (UnauthorizedAccessException error)
+        {
+            return Unauthorized(new
+            {
+                code = "UNAUTHORISED",
+                message = error.Message
+            });
+        }
     }
 }
