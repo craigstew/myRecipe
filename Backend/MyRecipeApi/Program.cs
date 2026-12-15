@@ -28,6 +28,7 @@ builder.Services.AddScoped<IRecipeRepository>(serviceProvider =>
 
 builder.Services.AddScoped<ICategoryRecipeService, CategoryRecipeService>();
 builder.Services.AddScoped<IRecipeService, RecipeService>();
+builder.Services.AddScoped<IPasswordHelper, PasswordHelper>();
 
 var app = builder.Build();
 
@@ -40,3 +41,4 @@ if (app.Environment.IsDevelopment())
 app.MapControllers();
 
 app.Run();
+
