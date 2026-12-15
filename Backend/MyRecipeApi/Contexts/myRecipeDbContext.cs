@@ -6,10 +6,13 @@ public class MyRecipeDbContext: DbContext
     public DbSet<Recipe> Recipes { get; set; }
     
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-    if (!optionsBuilder.IsConfigured)
     {
+        if (!optionsBuilder.IsConfigured)
+        {
         optionsBuilder.UseNpgsql(Utils.CONNECTION_STRING);
+        }
     }
+    
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         var users = Utils.DeserializeFromFile<List<User>>("./Data/Users.json");
