@@ -1,4 +1,5 @@
 using Moq;
+using myRecipeApi.Models;
 using NUnit.Framework;
 
 public class CategoryRecipeServiceTests
