@@ -1,0 +1,30 @@
+[
+  {
+    "UserID": 1,
+    "Name": "Craig",
+    "Email": "craig@kpmg.com",
+    "Password": "password123",
+    "CreationTimeStamp": "2026-12-15T12:00:00Z"
+  },
+  {
+    "UserID": 2,
+    "Name": "Amelia",
+    "Email": "amelia@kpmg.com",
+    "Password": "password123",
+    "CreationTimeStamp": "2026-12-15T12:00:00Z"
+  },
+  {
+    "UserID": 3,
+    "Name": "Mo",
+    "Email": "mo@kpmg.com",
+    "Password": "password123",
+    "CreationTimeStamp": "2026-12-15T12:00:00Z"
+  },
+  {
+    "UserID": 4,
+    "Name": "Nikki",
+    "Email": "nikki@kpmg.com",
+    "Password": "password123",
+    "CreationTimeStamp": "2026-12-15T12:00:00Z"
+  }
+]

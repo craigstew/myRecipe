@@ -22,3 +22,10 @@ coverage/
 .env.*
 appsettings.Development.json
 appsettings.Local.json
+
+# Connection to Local Database
+Utils.cs
+
+# No Migrate Reports
+Migrations
+**/migrations/
