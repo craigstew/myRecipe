@@ -1,9 +1,20 @@
 using Microsoft.EntityFrameworkCore;
 
-namespace myRecipeApi.Contexts;
-public class myRecipeDbContext : DbContext
+public class MyRecipeDbContext: DbContext
 {
-    public myRecipeDbContext(DbContextOptions<myRecipeDbContext> options) : base(options) {}
     public DbSet<User> Users { get; set; }
     public DbSet<Recipe> Recipes { get; set; }
+    
+    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+    {
+        optionsBuilder.UseNpgsql(Utils.CONNECTION_STRING);
+    }
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        var users = Utils.DeserializeFromFile<List<User>>("./Data/Users.json");
+        var recipes = Utils.DeserializeFromFile<List<Recipe>>("./Data/Recipes.json");
+
+        modelBuilder.Entity<User>().HasData(users.ToArray());
+        modelBuilder.Entity<Recipe>().HasData(recipes.ToArray());
+    }
 }

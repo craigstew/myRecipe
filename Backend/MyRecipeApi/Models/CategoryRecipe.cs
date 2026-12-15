@@ -1,5 +1,3 @@
-namespace myRecipeApi.Models;
-
 public class CategoryRecipe
 {
     public string IdMeal { get; set; }

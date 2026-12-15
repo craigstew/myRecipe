@@ -1,12 +1,12 @@
-using System.ComponentModel.DataAnnotations; 
-namespace myRecipeApi.Models;
+using System.ComponentModel.DataAnnotations;
 
 public class Recipe
 {
     [Key]
     public string IdMeal { get; set; }
+
     public string StrMeal { get; set; }
-    public string? StrMealAlterate { get; set; }
+    public string? StrMealAlternate { get; set; }
     public string StrCategory { get; set; }
     public string? StrArea { get; set; }
     public string StrCountry { get; set; }
@@ -14,6 +14,7 @@ public class Recipe
     public string StrMealThumb { get; set; }
     public string? StrTags { get; set; }
     public string? StrYoutube { get; set; }
+
     public string? StrIngredient1 { get; set; }
     public string? StrIngredient2 { get; set; }
     public string? StrIngredient3 { get; set; }
@@ -34,6 +35,7 @@ public class Recipe
     public string? StrIngredient18 { get; set; }
     public string? StrIngredient19 { get; set; }
     public string? StrIngredient20 { get; set; }
+
     public string? StrMeasure1 { get; set; }
     public string? StrMeasure2 { get; set; }
     public string? StrMeasure3 { get; set; }
@@ -54,9 +56,9 @@ public class Recipe
     public string? StrMeasure18 { get; set; }
     public string? StrMeasure19 { get; set; }
     public string? StrMeasure20 { get; set; }
+
     public string? StrSource { get; set; }
     public string? StrImageSource { get; set; }
     public string? StrCreativeCommonsConfirmed { get; set; }
-    public string DateModified { get; set; }
-
+    public string? DateModified { get; set; }
 }
