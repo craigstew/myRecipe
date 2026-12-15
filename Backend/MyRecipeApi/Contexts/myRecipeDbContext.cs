@@ -17,4 +17,7 @@ public class MyRecipeDbContext: DbContext
         modelBuilder.Entity<User>().HasData(users.ToArray());
         modelBuilder.Entity<Recipe>().HasData(recipes.ToArray());
     }
+
+    public MyRecipeDbContext() {}
+    public MyRecipeDbContext(DbContextOptions<MyRecipeDbContext> options) : base(options) {}
 }
