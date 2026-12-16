@@ -64,7 +64,7 @@ public class MyRecipeDbContextTests
         _db.SaveChanges();
         _db.ChangeTracker.Clear();  // To ensure new build straight after so no auto pass for test // 
 
-        var SavedUser = _db.Users.FirstOrDefault(u => u.Email == "TestEmail@gmail.com");
+        var SavedUser = _db.Users.FirstOrDefault(testusercheck => testusercheck.Email == "TestEmail@gmail.com");
         Assert.That(SavedUser, Is.Not.Null); 
         Assert.That(SavedUser.Name, Is.EqualTo("TestName"));
     }
