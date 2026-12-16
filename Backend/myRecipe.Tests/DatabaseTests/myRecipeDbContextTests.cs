@@ -15,6 +15,8 @@ public class MyRecipeDbContextTests
         var options = new DbContextOptionsBuilder<MyRecipeDbContext>().UseNpgsql(testconnectionstring).Options;
         
         _db = new MyRecipeDbContext(options);
+        _db.Database.EnsureDeleted();
+        _db.Database.EnsureCreated();
     }
 
     [TearDown]
@@ -29,5 +31,24 @@ public class MyRecipeDbContextTests
         string databaseName = _db.Database.GetDbConnection().Database;
 
         Assert.That(databaseName, Is.EqualTo(TEST_DATABASE));
+    }
+
+    [Test]
+    public void Context_CanConnectToTestDatabase() =>
+        Assert.That(_db.Database.CanConnect(), Is.True);
+
+    [Test]
+    public void Users_AreSeeded() =>
+        Assert.That(_db.Users.Count(), Is.GreaterThan(0));
+
+    [Test]
+    public void Recipes_AreSeeded() =>
+        Assert.That(_db.Recipes.Count(), Is.GreaterThan(0));
+
+    [Test]
+    public void Database_CanBeDropped()
+    {
+        _db.Database.EnsureDeleted();
+        Assert.That(_db.Database.CanConnect(), Is.False);
     }
 }
