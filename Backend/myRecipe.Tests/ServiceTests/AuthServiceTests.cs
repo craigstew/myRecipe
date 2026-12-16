@@ -2,6 +2,7 @@ using Moq;
 using NUnit.Framework;
 using Microsoft.Extensions.Configuration;
 using System.IdentityModel.Tokens.Jwt;
+using Microsoft.AspNetCore.Mvc;
 
 public class AuthServiceTests
 {
@@ -70,7 +71,7 @@ public class AuthServiceTests
             Times.Once);
     }
 
-     [Test]
+    [Test]
     public async Task Login_ReturnsLoginResponse_WhenCredentialsAreValid()
     {
         // Arrange
@@ -209,5 +210,101 @@ public class AuthServiceTests
 
         Assert.That(token.ValidTo, Is.GreaterThan(DateTime.UtcNow));
         Assert.That(token.Header.Alg, Is.EqualTo("HS256"));
+    }
+
+    [Test]
+    public async Task Register_CallsRepositoryOnce()
+    {
+        // Arrange
+        var request = new RegisterRequest
+        {
+            Name = "Ross",
+            Email = "ross@example.com",
+            Password = "password123"
+        };
+
+        var user = new User
+        {
+            Name = request.Name,
+            Email = request.Email
+        };
+
+        // Act
+        await _authService.Register(request);
+
+        // Assert
+        _mockAuthRepository.Verify(
+            repo => repo.RegisterUser(request), 
+            Times.Once);
+    }
+
+    [Test]
+    public async Task Register_ReturnsRegisterResponse_WhenCredentialsAreValid()
+    {
+        // Arrange
+        var request = new RegisterRequest
+        {
+            Name = "Nathan",
+            Email = "nathan@example.com",
+            Password = "password123"
+        };
+
+        var user = new RegisterResponse
+        {
+            Name = "Nathan",
+            Email = "nathan@example.com",
+        };
+
+        _mockAuthRepository
+            .Setup(repo => repo.RegisterUser(request))
+            .ReturnsAsync(user);
+
+        // Act
+        var result = await _authService.Register(request);
+
+        // Assert
+        Assert.That(result, Is.Not.Null);
+        Assert.That(result.Name, Is.EqualTo(user.Name));
+        Assert.That(result.Email, Is.EqualTo(user.Email));
+    }
+
+    [Test]
+    public async Task Register_WhenUserAlreadyExistsInDatabase()
+    {
+        // Arrange
+        var request = new RegisterRequest
+        {
+            Name = "Craig",
+            Email = "craig@kpmg.com",
+            Password = "password123"
+        };
+
+        _mockAuthRepository
+            .Setup(repo => repo.RegisterUser(request))
+            .ThrowsAsync(new InvalidDataException("Account Already Exists"));
+
+        // Assert
+        Assert.ThrowsAsync<InvalidDataException>(
+            async () => await _authService.Register(request));
+    }
+
+    [Test]
+    public async Task Register_WhenUsersEntryIsMissingFields()
+    {
+        // Arrange
+        var request = new RegisterRequest
+        {
+            Name = "Craig",
+            Email = "",
+            Password = "password123"
+        };
+
+        _mockAuthRepository
+            .Setup(repo => repo.RegisterUser(request))
+            .ThrowsAsync(new InvalidDataException("Missing Fields"));
+
+        // Assert
+        Assert.ThrowsAsync<InvalidDataException>(
+            async () => await _authService.Register(request));
     }
 }

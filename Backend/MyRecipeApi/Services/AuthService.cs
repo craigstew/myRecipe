@@ -50,11 +50,16 @@ public class AuthService : IAuthService
 
     public async Task<RegisterResponse> Register(RegisterRequest body)
     {
+        if(body.Name == "" || body.Email == "" || body.Password == "")
+        {
+            throw new InvalidDataException("Missing Fields");
+        }
+        
         var user = await _authRepository.GetUser(body.Email);
 
         if(user is not null)
         {
-            throw new UnauthorizedAccessException("Account Already Exists");
+            throw new InvalidDataException("Account Already Exists");
         }
 
         var register = await _authRepository.RegisterUser(body);

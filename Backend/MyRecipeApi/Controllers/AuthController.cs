@@ -25,6 +25,14 @@ public class AuthController : ControllerBase, IAuthController
 
             return Ok(login);
         }
+        catch (InvalidDataException error)
+        {
+            return BadRequest(new
+            {
+                code = "INVALID",
+                message = error.Message
+            });
+        }
         catch (UnauthorizedAccessException error)
         {
             return Unauthorized(new
@@ -44,11 +52,11 @@ public class AuthController : ControllerBase, IAuthController
 
             return Ok(register);
         }
-        catch (UnauthorizedAccessException error)
+        catch (InvalidDataException error)
         {
-            return Unauthorized(new
+            return BadRequest(new
             {
-                code = "UNAUTHORISED",
+                code = "INVALID",
                 message = error.Message
             });
         }
