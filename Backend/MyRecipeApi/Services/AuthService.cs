@@ -1,6 +1,7 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
 
 public interface IAuthService
@@ -13,20 +14,24 @@ public class AuthService : IAuthService
 {
     private readonly IAuthRepository _authRepository;
     private readonly IConfiguration _configuration;
+    private readonly IPasswordHasher<User> _passwordHasher;
 
     public AuthService(
         IAuthRepository authRepository,
-        IConfiguration configuration)
+        IConfiguration configuration,
+        IPasswordHasher<User> passwordHasher)
     {
         _authRepository = authRepository;
         _configuration = configuration;
+        _passwordHasher = passwordHasher;
     }
 
     public async Task<LoginResponse> Login(LoginRequest body)
     {
         var user = await _authRepository.GetUser(body.Email);
 
-        if (user is null || user.Password != body.Password)
+        if (user is null ||
+            _passwordHasher.VerifyHashedPassword(user, user.Password, body.Password) == PasswordVerificationResult.Failed)
         {
             throw new UnauthorizedAccessException("Invalid Credentials xxxxx");
         }
