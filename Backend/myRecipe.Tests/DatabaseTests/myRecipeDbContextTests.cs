@@ -15,6 +15,9 @@ public class MyRecipeDbContextTests
         var options = new DbContextOptionsBuilder<MyRecipeDbContext>().UseNpgsql(testconnectionstring).Options;
         
         _db = new MyRecipeDbContext(options);
+
+        Assert.That(_db.Database.GetDbConnection().Database,Is.EqualTo(TEST_DATABASE)); //Added check so doesn't delete main db//
+
         _db.Database.EnsureDeleted();
         _db.Database.EnsureCreated();
     }
