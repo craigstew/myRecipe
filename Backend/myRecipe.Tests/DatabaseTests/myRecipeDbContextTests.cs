@@ -49,6 +49,10 @@ public class MyRecipeDbContextTests
         Assert.That(_db.Recipes.Count(), Is.GreaterThan(0));
 
     [Test]
+    public void UserFavourites_AreSeeded() =>
+        Assert.That(_db.UserFavourites.Count(), Is.GreaterThan(0));
+
+    [Test]
     public void Database_CanBeDropped()
     {
         _db.Database.EnsureDeleted();
