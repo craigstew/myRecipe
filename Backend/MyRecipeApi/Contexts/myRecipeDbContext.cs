@@ -7,8 +7,12 @@ public class MyRecipeDbContext: DbContext
     
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
+        if (!optionsBuilder.IsConfigured)
+        {
         optionsBuilder.UseNpgsql(Utils.CONNECTION_STRING);
+        }
     }
+    
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         var users = Utils.DeserializeFromFile<List<User>>("./Data/Users.json");
@@ -17,6 +21,7 @@ public class MyRecipeDbContext: DbContext
         modelBuilder.Entity<User>().HasData(users.ToArray());
         modelBuilder.Entity<Recipe>().HasData(recipes.ToArray());
     }
-}
 
-// 
+    public MyRecipeDbContext() {}
+    public MyRecipeDbContext(DbContextOptions<MyRecipeDbContext> options) : base(options) {}
+}
