@@ -1,11 +1,11 @@
 'use server';
 
 import { redirect } from 'next/navigation';
-import { setSession, deleteSession } from '@/app/lib/session';
 
 import type {
   UserDetailsSignUp,
   UserDetailsLogin,
+  AuthResponse,
   AuthFormState,
 } from '@/app/types/auth';
 
@@ -32,7 +32,7 @@ export async function signUp(
   }
 
   try {
-    const response = await fetch(`${baseUrl}/api/auth/signup`, {
+    const response = await fetch(`${baseUrl}/api/auth/register`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -51,9 +51,8 @@ export async function signUp(
 }
 
 export async function signIn(
-  previousState: AuthFormState,
   formData: FormData,
-): Promise<AuthFormState> {
+): Promise<AuthResponse | { error: string }> {
   const userDetails: UserDetailsLogin = {
     email: String(formData.get('email') ?? '').trim(),
     password: String(formData.get('password') ?? ''),
@@ -78,20 +77,19 @@ export async function signIn(
 
     const data = await response.json();
 
-    if (typeof data?.token !== 'string' || !data.token) {
+    if (
+      typeof data?.bearerToken !== 'string' ||
+      !data.bearerToken.trim() ||
+      !Number.isInteger(data.user?.userId) ||
+      typeof data.user.name !== 'string' ||
+      typeof data.user.email !== 'string'
+    ) {
       return { error: 'Invalid authentication response.' };
     }
 
-    await setSession(data.token);
+    const { userId, name, email } = data.user;
+    return { bearerToken: data.bearerToken, user: { userId, name, email } };
   } catch {
     return { error: 'Unable to connect to the server.' };
   }
-
-  redirect('/');
-}
-
-export async function signOut() {
-  await deleteSession();
-
-  redirect('/login');
 }

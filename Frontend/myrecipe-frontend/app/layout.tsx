@@ -1,6 +1,5 @@
 import { Suspense, type ReactNode } from 'react';
 import { AuthProvider } from './context/AuthContext';
-import { getCurrentUser } from './lib/session';
 import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
 import SiteHeader, { SiteHeaderFallback } from './components/SiteHeader';
@@ -21,23 +20,15 @@ export const metadata: Metadata = {
   description: 'Find and save recipes with myRecipe.',
 };
 
-async function AuthWrapper({ children }: { children: ReactNode }) {
-  const user = await getCurrentUser();
-
-  return (
-    <AuthProvider user={user}>
-      <SiteHeader />
-      {children}
-    </AuthProvider>
-  );
-}
-
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
       <body className="flex min-h-full flex-col">
         <Suspense fallback={<SiteHeaderFallback />}>
-          <AuthWrapper>{children}</AuthWrapper>
+          <AuthProvider>
+            <SiteHeader />
+            {children}
+          </AuthProvider>
         </Suspense>
       </body>
     </html>

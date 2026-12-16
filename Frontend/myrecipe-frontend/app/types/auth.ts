@@ -1,4 +1,5 @@
 export interface User {
+  userId: number;
   name: string;
   email: string;
 }
@@ -15,7 +16,8 @@ export interface UserDetailsLogin {
 }
 
 export interface AuthResponse {
-  token: string;
+  bearerToken: string;
+  user: User;
 }
 
 export interface AuthFormState {

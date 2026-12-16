@@ -1,54 +1,58 @@
-import 'server-only';
+import type { AuthResponse, User } from '@/app/types/auth';
 
-import { cookies } from 'next/headers';
-import type { User } from '@/app/types/auth';
+// Keep credentials and profile together so other tabs never read a partial update.
+export const sessionKey = 'myRecipe.session';
 
-export async function setSession(token: string) {
-  const cookieStore = await cookies();
-
-  cookieStore.set('token', token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'strict',
-    path: '/',
-    maxAge: 60 * 60,
-  });
+interface Session {
+  user: User;
+  expiresAt: number;
 }
 
-export async function getSession() {
-  const cookieStore = await cookies();
-
-  return cookieStore.get('token')?.value;
-}
-
-export async function deleteSession() {
-  const cookieStore = await cookies();
-
-  cookieStore.delete('token');
-}
-
-export async function getCurrentUser(): Promise<User | null> {
-  const token = await getSession();
-
-  if (!token) return null;
+// Only use the JWT expiry for the UI. ASP.NET validates the token on requests.
+function getExpiry(token: string): number {
+  const parts = token.split('.');
+  if (parts.length !== 3 || parts.some((part) => !part)) return 0;
 
   try {
-    const response = await fetch(`${process.env.API_BASE_URL}/api/auth/me`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-      cache: 'no-store',
-    });
-
-    if (!response.ok) return null;
-
-    const user = await response.json();
-
-    return {
-      name: user.name,
-      email: user.email,
-    };
+    const payload = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const { exp } = JSON.parse(atob(payload));
+    return Number.isFinite(exp) ? exp * 1000 : 0;
   } catch {
-    return null;
+    return 0;
   }
+}
+
+export function deleteSession() {
+  localStorage.removeItem(sessionKey);
+}
+
+export function setSession(response: AuthResponse): Session | null {
+  const expiresAt = getExpiry(response.bearerToken);
+  if (expiresAt <= Date.now()) return null;
+
+  localStorage.setItem(sessionKey, JSON.stringify(response));
+  return { user: response.user, expiresAt };
+}
+
+export function getSession(): Session | null {
+  const stored = localStorage.getItem(sessionKey);
+  if (stored === null) return null;
+
+  try {
+    const { bearerToken, user } = JSON.parse(stored);
+    const expiresAt = getExpiry(bearerToken);
+    if (
+      expiresAt > Date.now() &&
+      Number.isInteger(user?.userId) &&
+      typeof user.name === 'string' &&
+      typeof user.email === 'string'
+    ) {
+      return { user, expiresAt };
+    }
+  } catch {
+    // Discard unreadable local data.
+  }
+
+  deleteSession();
+  return null;
 }
