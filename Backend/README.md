@@ -32,3 +32,4 @@ dotnet test Backend/myRecipe.Tests --filter MyRecipeDbContextTests
 - The test database can be connected to.
 - Users and recipes are seeded.
 - The test database can be dropped.
+- The test database can store a hardcoded user. 
