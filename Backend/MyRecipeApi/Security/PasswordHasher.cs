@@ -22,6 +22,6 @@ public class PasswordHelper : IPasswordHelper
     public bool VerifyPassword(User user, string hashedPassword, string password)
     {
         var result = _passwordHasher.VerifyHashedPassword(user, hashedPassword, password);
-        return result == PasswordVerificationResult.Success;
+        return result != PasswordVerificationResult.Failed;
     }
 }
