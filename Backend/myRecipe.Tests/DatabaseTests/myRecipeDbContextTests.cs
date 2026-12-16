@@ -54,4 +54,18 @@ public class MyRecipeDbContextTests
         _db.Database.EnsureDeleted();
         Assert.That(_db.Database.CanConnect(), Is.False);
     }
+
+    [Test]
+    public void Database_CanSave()
+    {
+        var NewUser = new User {Name = "TestName", Email = "TestEmail@gmail.com", Password = "thisisatestpassword123"}; // Hard-coded User //
+
+        _db.Users.Add(NewUser);
+        _db.SaveChanges();
+        _db.ChangeTracker.Clear();  // To ensure new build straight after so no auto pass for test // 
+
+        var SavedUser = _db.Users.FirstOrDefault(u => u.Email == "TestEmail@gmail.com");
+        Assert.That(SavedUser, Is.Not.Null); 
+        Assert.That(SavedUser.Name, Is.EqualTo("TestName"));
+    }
 }
