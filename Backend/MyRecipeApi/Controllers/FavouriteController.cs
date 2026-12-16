@@ -1,0 +1,39 @@
+using System.IdentityModel.Tokens.Jwt;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
+
+public interface IFavouriteController
+{
+    Task<IActionResult> AddFavourite(string recipeId);
+}
+
+[ApiController]
+[Route("api")]
+public class FavouriteController : ControllerBase, IFavouriteController
+{
+    private readonly IFavouriteService _favouriteService;
+
+    public FavouriteController(IFavouriteService favouriteService)
+    {
+        _favouriteService = favouriteService;
+    }
+
+    [Authorize]
+    [HttpPost("recipes/{recipeId}/favourite")]
+    public async Task<IActionResult> AddFavourite(string recipeId)
+    {
+        var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)
+                      ?? User.FindFirst(JwtRegisteredClaimNames.Sub);
+
+        if (userIdClaim == null || !int.TryParse(userIdClaim.Value, out var userId))
+        {
+            return Unauthorized();
+        }
+
+        var success = await _favouriteService.AddFavourite(userId, recipeId);
+        return success is false ? Conflict("Recipe has already been favourited") : Ok("Favourite added");
+
+    }
+    
+}

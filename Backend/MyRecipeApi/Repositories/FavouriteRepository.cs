@@ -1,0 +1,37 @@
+using Microsoft.EntityFrameworkCore;
+
+public interface IFavouriteRepository
+{
+    Task<bool> FavouriteExists(int userId, string recipeId);
+    Task<FavouriteResponse> AddFavourite(UserFavourite favourite);
+}
+
+public class FavouriteRepository : IFavouriteRepository
+{
+    private readonly MyRecipeDbContext _database;
+
+    public FavouriteRepository(MyRecipeDbContext database)
+    {
+        _database = database;
+    }
+    public async Task<bool> FavouriteExists(int userId, string recipeId)
+    {
+        return await _database.UserFavourites.AnyAsync(fav => fav.UserId == userId && fav.IdMeal == recipeId);
+            
+    }
+
+    public async Task<FavouriteResponse> AddFavourite(UserFavourite favourite)
+    {
+        _database.UserFavourites.Add(favourite);
+        await _database.SaveChangesAsync();
+
+        return new FavouriteResponse
+        {
+            FavouriteId = favourite.FavouriteId,
+            UserId = favourite.UserId,
+            IdMeal = favourite.IdMeal,
+            CreationTimeStamp = favourite.CreationTimeStamp
+        };
+    }
+
+}
