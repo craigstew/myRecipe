@@ -14,24 +14,23 @@ public class AuthService : IAuthService
 {
     private readonly IAuthRepository _authRepository;
     private readonly IConfiguration _configuration;
-    private readonly IPasswordHasher<User> _passwordHasher;
+    private readonly IPasswordHelper _passwordHelper;
 
     public AuthService(
         IAuthRepository authRepository,
         IConfiguration configuration,
-        IPasswordHasher<User> passwordHasher)
+        IPasswordHelper passwordHelper)
     {
         _authRepository = authRepository;
         _configuration = configuration;
-        _passwordHasher = passwordHasher;
+        _passwordHelper = passwordHelper;
     }
 
     public async Task<LoginResponse> Login(LoginRequest body)
     {
         var user = await _authRepository.GetUser(body.Email);
 
-        if (user is null ||
-            _passwordHasher.VerifyHashedPassword(user, user.Password, body.Password) == PasswordVerificationResult.Failed)
+        if (user is null || !_passwordHelper.VerifyPassword(user, user.Password, body.Password))
         {
             throw new UnauthorizedAccessException("Invalid Credentials xxxxx");
         }
