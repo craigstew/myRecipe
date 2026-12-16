@@ -1,11 +1,13 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
 
 public interface IAuthService
 {
     Task<LoginResponse> Login(LoginRequest body);
+    Task<RegisterResponse> Register(RegisterRequest body);
 }
 
 public class AuthService : IAuthService
@@ -30,7 +32,7 @@ public class AuthService : IAuthService
 
         if (user is null || !_passwordHelper.VerifyPassword(user, user.Password, body.Password))
         {
-            throw new UnauthorizedAccessException("Invalid Credentials");
+            throw new UnauthorizedAccessException("Invalid Credentials xxxxx");
         }
 
         return new LoginResponse
@@ -44,6 +46,24 @@ public class AuthService : IAuthService
                 Name = user.Name
             }
         };
+    }
+
+    public async Task<RegisterResponse> Register(RegisterRequest body)
+    {
+        if(body.Name == "" || body.Email == "" || body.Password == "")
+        {
+            throw new InvalidDataException("Missing Fields");
+        }
+        
+        var user = await _authRepository.GetUser(body.Email);
+
+        if(user is not null)
+        {
+            throw new InvalidDataException("Account Already Exists");
+        }
+
+        var register = await _authRepository.RegisterUser(body);
+        return register;
     }
 
     private string GenerateToken(int id)

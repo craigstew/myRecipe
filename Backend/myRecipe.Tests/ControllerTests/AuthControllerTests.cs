@@ -124,7 +124,7 @@ public class AuthControllerTests
 
         _mockAuthService
             .Setup(service => service.Login(request))
-            .ThrowsAsync(new ArgumentException("Invalid login request"));
+            .ThrowsAsync(new InvalidDataException("Invalid login request"));
 
         // Act
         var result = await _controller.Login(request);
@@ -140,12 +140,105 @@ public class AuthControllerTests
 
         Assert.That(
             response.GetType().GetProperty("code")?.GetValue(response),
-            Is.EqualTo("BAD_REQUEST")
+            Is.EqualTo("INVALID")
         );
 
         Assert.That(
             response.GetType().GetProperty("message")?.GetValue(response),
             Is.EqualTo("Invalid login request")
         );
+    }
+
+    [Test]
+    public async Task RegisterUser_CallsServiceMethodOnce()
+    {
+        // Arrange
+        RegisterRequest newUser = new RegisterRequest
+        {
+            Name = "John",
+            Email = "john@kpmg.com",
+            Password = "password"
+        };
+
+        // Act
+        await _controller.Register(newUser);
+
+        // Assert
+        _mockAuthService.Verify(mock => mock.Register(newUser), Times.Exactly(1));
+
+    }
+
+    [Test]
+    public async Task RegisterUser_OkResponse()
+    {
+        // Arrange
+        RegisterRequest newUser = new RegisterRequest
+        {
+            Name = "michael",
+            Email = "michael@kpmg.com",
+            Password = "password"
+        };
+
+        _mockAuthService.Setup(mock => mock.Register(newUser))
+            .ReturnsAsync(new RegisterResponse
+            {
+                Name = newUser.Name,
+                Email = newUser.Email
+            });
+            
+        // Act
+        var createdUser = await _controller.Register(newUser);
+
+        // Assert
+        Assert.That(createdUser, Is.TypeOf<OkObjectResult>());
+
+        var okResult = (OkObjectResult)createdUser;
+        var userDetails = (RegisterResponse)okResult.Value!;
+
+        Assert.That(userDetails.Name, Is.EqualTo("michael"));
+        Assert.That(userDetails.Email, Is.EqualTo("michael@kpmg.com"));
+
+    }
+
+    [Test]
+    public async Task RegisterUser_AlreadyExistsInDatabase()
+    {
+        // Arrange
+        RegisterRequest newUser = new RegisterRequest
+        {
+            Name = "Craig",
+            Email = "craig@kpmg.com",
+            Password = "password123"
+        };
+
+        _mockAuthService.Setup(mock => mock.Register(newUser))
+            .ThrowsAsync(new InvalidDataException("Account Already Exists"));
+
+        // Act
+        var createdUser = await _controller.Register(newUser);
+
+        // Assert
+        Assert.That(createdUser, Is.TypeOf<BadRequestObjectResult>());
+    }
+
+    [Test]
+    public async Task RegisterUser_MissingField()
+    {
+        // Arrange
+        RegisterRequest newUser = new RegisterRequest
+        {
+            Name = "",
+            Email = "craig@kpmg.com",
+            Password = "password123"
+        };
+
+        _mockAuthService.Setup(mock => mock.Register(newUser))
+            .ThrowsAsync(new InvalidDataException("Missing Fields"));
+
+        // Act
+        var createdUser = await _controller.Register(newUser);
+
+        // Assert
+        Assert.That(createdUser, Is.TypeOf<BadRequestObjectResult>());
     }
 }
