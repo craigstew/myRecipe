@@ -1,11 +1,11 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 builder.Services.AddSwaggerGen();
-
-//builder.Services.AddDbContext<myRecipeDbContext>(options => options.UseNpgsql(builder.Configuration.GetConnectionString("RecipeDatabase")));
+builder.Services.AddDbContext<MyRecipeDbContext>();
 
 builder.Services.AddHttpClient("RecipeApi", client =>
 {
@@ -28,6 +28,11 @@ builder.Services.AddScoped<IRecipeRepository>(serviceProvider =>
 
 builder.Services.AddScoped<ICategoryRecipeService, CategoryRecipeService>();
 builder.Services.AddScoped<IRecipeService, RecipeService>();
+builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
+builder.Services.AddScoped<IPasswordHelper, PasswordHelper>();
+
+builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IAuthRepository, AuthRepository>();
 
 var app = builder.Build();
 
@@ -40,3 +45,4 @@ if (app.Environment.IsDevelopment())
 app.MapControllers();
 
 app.Run();
+
