@@ -1,6 +1,6 @@
 [
   {
-    "IdMeal": "1",
+    "IdMeal": 1,
     "UserID": 1,
     "MealName": "Creamy Garlic Chicken Pasta",
     "MealCategory": "Chicken",
@@ -19,7 +19,7 @@
     ]
   },
   {
-    "IdMeal": "2",
+    "IdMeal": 2,
     "UserID": 2,
     "MealName": "Honey Garlic Salmon",
     "MealCategory": "Seafood",

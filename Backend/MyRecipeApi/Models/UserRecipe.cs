@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations;
 public class UserRecipe
 {
     [Key]
-    public string IdMeal { get; set; }
+    public int IdMeal { get; set; }
     public int UserID { get; set; }
     public User User {get; set; }
     public string MealName { get; set; }

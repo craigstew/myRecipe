@@ -30,7 +30,7 @@ public class CreateRecipeRepository: ICreateRecipeRepository
 
         return new CreateRecipeResponse
         {
-            IdMeal = Guid.NewGuid().ToString(),
+            IdMeal = newRecipe.IdMeal.ToString(),
             UserID = newRecipe.UserID,
             MealName = body.MealName,
             MealCategory = body.MealCategory,
