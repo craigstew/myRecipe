@@ -30,19 +30,17 @@ public class RecipeControllerTests
     }
 
     [Test]
-    public void GetSeafoodRecipeById_ReturnsNotFoundResult_WithInvalidId()
+    public async Task GetSeafoodRecipeById_ReturnsNotFoundResult_WithInvalidId()
     {
         int inputId = 99999999;
-        List<Recipe>? expectedServiceReturn = new List<Recipe>();
 
         _mockService.Setup(
             mock => mock.GetSeafoodRecipeById(inputId)
-        ).ReturnsAsync(expectedServiceReturn);
+        ).ReturnsAsync((Recipe?)null);
 
+        var result = await _recipeController.GetSeafoodById(inputId);
 
-        var result = _recipeController.GetSeafoodById(inputId);
-
-        Assert.That(result.Result, Is.TypeOf<NotFoundResult>());
+        Assert.That(result, Is.TypeOf<NotFoundResult>());
     }
 
     [Test]
@@ -50,8 +48,7 @@ public class RecipeControllerTests
     {
     int inputId = 52764;
 
-    List<Recipe>? expectedServiceReturn = new List<Recipe>()
-    {
+    Recipe expectedServiceReturn =
         new Recipe
         {
             IdMeal = "52764",
@@ -78,8 +75,8 @@ public class RecipeControllerTests
             StrMeasure6 = "1 (400g) tin",
             StrMeasure7 = "1/2 teaspoon",
             StrMeasure8 = "1 (200g) pack"
-        }
-    };
+        };
+
 
     _mockService.Setup(
         mock => mock.GetSeafoodRecipeById(inputId)
@@ -88,9 +85,8 @@ public class RecipeControllerTests
     var result = await _recipeController.GetSeafoodById(inputId);
 
     Assert.That(result, Is.TypeOf<OkObjectResult>());
-    
+
     var okResult = result as OkObjectResult;
     Assert.That(okResult?.Value, Is.EqualTo(expectedServiceReturn));
-}
-
+    }
 }
