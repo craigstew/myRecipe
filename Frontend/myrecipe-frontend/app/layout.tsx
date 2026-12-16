@@ -1,35 +1,44 @@
-import { Suspense } from "react";
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import SiteHeader, { SiteHeaderFallback } from "./components/SiteHeader";
-import "./globals.css";
+import { Suspense, type ReactNode } from 'react';
+import { AuthProvider } from './context/AuthContext';
+import { getCurrentUser } from './lib/session';
+import type { Metadata } from 'next';
+import { Geist, Geist_Mono } from 'next/font/google';
+import SiteHeader, { SiteHeaderFallback } from './components/SiteHeader';
+import './globals.css';
 
 const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+  variable: '--font-geist-sans',
+  subsets: ['latin'],
 });
 
 const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+  variable: '--font-geist-mono',
+  subsets: ['latin'],
 });
 
 export const metadata: Metadata = {
-  title: "myRecipe",
-  description: "Find and save recipes with myRecipe.",
+  title: 'myRecipe',
+  description: 'Find and save recipes with myRecipe.',
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+async function AuthWrapper({ children }: { children: ReactNode }) {
+  const user = await getCurrentUser();
+
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
+    <AuthProvider user={user}>
+      <SiteHeader />
+      {children}
+    </AuthProvider>
+  );
+}
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en">
       <body className="flex min-h-full flex-col">
         <Suspense fallback={<SiteHeaderFallback />}>
-          <SiteHeader />
+          <AuthWrapper>{children}</AuthWrapper>
         </Suspense>
-        {children}
       </body>
     </html>
   );
