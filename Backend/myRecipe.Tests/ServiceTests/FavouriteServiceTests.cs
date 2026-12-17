@@ -91,4 +91,98 @@ public class FavouriteServiceTests
         // Assert
         Assert.That(result, Is.True);
     }
+
+    [Test]
+    public async Task DeleteFavourite_CallsGetFavouriteOnce()
+    {
+        // Arrange
+        var userId = 1;
+        var recipeId = "52772";
+
+        var favourite = new UserFavourite
+        {
+            UserId = userId,
+            IdMeal = recipeId
+        };
+
+        _mockRepository
+            .Setup(repository => repository.GetFavourite(userId, recipeId))
+            .ReturnsAsync(favourite);
+
+        // Act
+        await _service.DeleteFavourite(userId, recipeId);
+
+        // Assert
+        _mockRepository.Verify(
+            repository => repository.GetFavourite(userId, recipeId),
+            Times.Once);
+    }
+
+    [Test]
+    public async Task DeleteFavourite_ReturnsFalse_WhenFavouriteDoesNotExist()
+    {
+        // Arrange
+        var userId = 1;
+        var recipeId = "52772";
+
+        _mockRepository
+            .Setup(repository => repository.GetFavourite(userId, recipeId))
+            .ReturnsAsync((UserFavourite?)null);
+
+        // Act
+        var result = await _service.DeleteFavourite(userId, recipeId);
+
+        // Assert
+        Assert.That(result, Is.False);
+    }
+
+    [Test]
+    public async Task DeleteFavourite_CallsRepository_WhenFavouriteExists()
+    {
+        // Arrange
+        var userId = 1;
+        var recipeId = "52772";
+
+        var favourite = new UserFavourite
+        {
+            UserId = userId,
+            IdMeal = recipeId
+        };
+
+        _mockRepository
+            .Setup(repository => repository.GetFavourite(userId, recipeId))
+            .ReturnsAsync(favourite);
+
+        // Act
+        await _service.DeleteFavourite(userId, recipeId);
+
+        // Assert
+        _mockRepository.Verify(
+            repository => repository.DeleteFavourite(favourite),
+            Times.Once);
+    }
+
+    [Test]
+    public async Task DeleteFavourite_ReturnsTrue_WhenFavouriteIsDeleted()
+    {
+        // Arrange
+        var userId = 1;
+        var recipeId = "52772";
+
+        var favourite = new UserFavourite
+        {
+            UserId = userId,
+            IdMeal = recipeId
+        };
+
+        _mockRepository
+            .Setup(repository => repository.GetFavourite(userId, recipeId))
+            .ReturnsAsync(favourite);
+
+        // Act
+        var result = await _service.DeleteFavourite(userId, recipeId);
+
+        // Assert
+        Assert.That(result, Is.True);
+    }
 }
