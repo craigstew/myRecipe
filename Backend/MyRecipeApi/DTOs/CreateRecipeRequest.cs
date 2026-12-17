@@ -3,8 +3,6 @@ using System.ComponentModel.DataAnnotations;
 public class CreateRecipeRequest
 {
     [Required]
-    public int UserID { get; set; }
-    [Required]
     public string MealName { get; set; }
     [Required]
     public string MealCategory { get; set; }
@@ -15,6 +13,7 @@ public class CreateRecipeRequest
     public string StrMealThumb { get; set; } = "https://static.thenounproject.com/png/food-icon-7535516-512.png";
     [Required]
     public List<string> Ingredients { get; set; }
-
+    [Required]
+    public List<string> IngredientMeasurements { get; set; }
 
 }

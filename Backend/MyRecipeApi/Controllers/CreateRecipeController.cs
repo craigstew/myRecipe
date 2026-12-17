@@ -1,4 +1,7 @@
+using System.IdentityModel.Tokens.Jwt;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 public interface ICreateRecipeController
 {
@@ -16,10 +19,19 @@ public class CreateRecipeController : ControllerBase, ICreateRecipeController
         _createRecipeService = createRecipeService;
     }
 
+    [Authorize]
     [HttpPost("recipes/create")]
     public async Task<IActionResult> CreateRecipe(CreateRecipeRequest body)
     {
-        var createdRecipe = await _createRecipeService.CreateUserRecipe(body);
+        var UserIDClaim = User.FindFirst(ClaimTypes.NameIdentifier)
+                      ?? User.FindFirst(JwtRegisteredClaimNames.Sub);
+
+        if (UserIDClaim == null || !int.TryParse(UserIDClaim.Value, out var userId))
+        {
+            return Unauthorized();
+        }
+        
+        var createdRecipe = await _createRecipeService.CreateUserRecipe(body, userId);
 
         return Ok(createdRecipe);
     }

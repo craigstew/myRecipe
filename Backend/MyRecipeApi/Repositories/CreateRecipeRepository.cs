@@ -1,6 +1,6 @@
 public interface ICreateRecipeRepository
 {
-    Task<CreateRecipeResponse?>CreateUserRecipe(CreateRecipeRequest body);
+    Task<CreateRecipeResponse?>CreateUserRecipe(CreateRecipeRequest body, int userId);
 }
 
 public class CreateRecipeRepository: ICreateRecipeRepository
@@ -12,17 +12,18 @@ public class CreateRecipeRepository: ICreateRecipeRepository
         _database = database;
     }
 
-    public async Task<CreateRecipeResponse?>CreateUserRecipe(CreateRecipeRequest body)
+    public async Task<CreateRecipeResponse?>CreateUserRecipe(CreateRecipeRequest body, int userId)
     {
         var newRecipe = new UserRecipe
         {
-            UserID = body.UserID,
+            UserID = userId,
             MealName = body.MealName,
             MealCategory = body.MealCategory,
             MealCountry = body.MealCountry,
             StrInstructions = body.StrInstructions,
             StrMealThumb = body.StrMealThumb,
-            Ingredients = body.Ingredients
+            Ingredients = body.Ingredients,
+            IngredientMeasurements = body.IngredientMeasurements
         };
 
         _database.Recipes.Add(newRecipe);
@@ -37,9 +38,9 @@ public class CreateRecipeRepository: ICreateRecipeRepository
             MealCountry = body.MealCountry,
             StrInstructions = body.StrInstructions,
             StrMealThumb = body.StrMealThumb,
-            Ingredients = body.Ingredients
+            Ingredients = body.Ingredients,
+            IngredientMeasurements = body.IngredientMeasurements
         };
-
 
     }
 }

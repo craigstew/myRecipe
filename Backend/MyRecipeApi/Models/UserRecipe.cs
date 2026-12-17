@@ -12,4 +12,5 @@ public class UserRecipe
     public string StrInstructions { get; set; }
     public string StrMealThumb { get; set; } = "https://static.thenounproject.com/png/food-icon-7535516-512.png";
     public List<string> Ingredients { get; set; }
+    public List<string> IngredientMeasurements { get; set; }
 }
