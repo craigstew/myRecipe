@@ -33,6 +33,11 @@ public class CreateRecipeController : ControllerBase, ICreateRecipeController
         
         var createdRecipe = await _createRecipeService.CreateUserRecipe(body, userId);
 
+        if (createdRecipe == null)
+        {
+            return StatusCode(500, new { error = "Internal Server Error", message = "Recipe could not be created." });
+        }
+
         return Ok(createdRecipe);
     }
     

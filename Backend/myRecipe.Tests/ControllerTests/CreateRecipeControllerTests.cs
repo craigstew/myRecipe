@@ -115,4 +115,27 @@ public class CreateRecipeControllerTests
 
         Assert.That(method?.GetCustomAttributes(typeof(AuthorizeAttribute), true), Is.Not.Empty);
     }
+
+    [Test]
+    public async Task CreateRecipe_Returns500_WhenServiceReturnsNull()
+    {
+        // Arrange
+        var request = BuildRequest();
+        SetUser(new Claim(ClaimTypes.NameIdentifier, "5"));
+
+        _mockService
+            .Setup(s => s.CreateUserRecipe(request, 5))
+            .ReturnsAsync((CreateRecipeResponse?)null);
+
+        // Act
+        var result = await _controller.CreateRecipe(request);
+
+        // Assert
+        Assert.That(result, Is.TypeOf<ObjectResult>());
+
+        var objectResult = result as ObjectResult;
+        Assert.That(objectResult?.StatusCode, Is.EqualTo(500));
+    }
+
+
 }
