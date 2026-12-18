@@ -4,6 +4,8 @@ public interface IFavouriteRepository
 {
     Task<bool> FavouriteExists(int userId, string recipeId);
     Task<FavouriteResponse> AddFavourite(UserFavourite favourite);
+    Task<UserFavourite?> GetFavourite(int userId, string recipeId);
+    Task<FavouriteResponse> DeleteFavourite(UserFavourite favourite);
 }
 
 public class FavouriteRepository : IFavouriteRepository
@@ -23,6 +25,27 @@ public class FavouriteRepository : IFavouriteRepository
     public async Task<FavouriteResponse> AddFavourite(UserFavourite favourite)
     {
         _database.UserFavourites.Add(favourite);
+        await _database.SaveChangesAsync();
+
+        return new FavouriteResponse
+        {
+            FavouriteId = favourite.FavouriteId,
+            UserId = favourite.UserId,
+            IdMeal = favourite.IdMeal,
+            CreationTimeStamp = favourite.CreationTimeStamp
+        };
+    }
+
+    public async Task<UserFavourite?> GetFavourite(int userId, string recipeId)
+    {
+        return await _database.UserFavourites.FirstOrDefaultAsync(
+            fav => fav.UserId == userId && fav.IdMeal == recipeId
+        );
+    }
+
+    public async Task<FavouriteResponse> DeleteFavourite(UserFavourite favourite)
+    {
+        _database.UserFavourites.Remove(favourite);
         await _database.SaveChangesAsync();
 
         return new FavouriteResponse

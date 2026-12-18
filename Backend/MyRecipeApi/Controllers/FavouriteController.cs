@@ -35,5 +35,22 @@ public class FavouriteController : ControllerBase, IFavouriteController
         return success is false ? Conflict("Recipe has already been favourited") : Ok("Favourite added");
 
     }
+
+    [Authorize]
+    [HttpDelete("recipes/{recipeId}/favourite/delete")]
+    public async Task<IActionResult> DeleteFavourite(string recipeId)
+    {
+        var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)
+                      ?? User.FindFirst(JwtRegisteredClaimNames.Sub);
+
+        if (userIdClaim == null || !int.TryParse(userIdClaim.Value, out var userId))
+        {
+            return Unauthorized();
+        }
+
+        var success = await _favouriteService.DeleteFavourite(userId, recipeId);
+        return success is false ? Conflict("Favourite not found") : Ok("Favourite removed");
+
+    }
     
 }
