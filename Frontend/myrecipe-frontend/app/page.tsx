@@ -4,31 +4,21 @@ import SearchRecipeName from './components/SearchRecipeName';
 import { FaHeart } from 'react-icons/fa';
 import Link from 'next/link';
 
-type ApiRecipe = {
-  idMeal: string;
-  strMeal: string;
-  strMealThumb: string;
-};
+import { getRecipes } from './recipes/getRecipes';
 
 async function SeafoodRecipes() {
-  const baseUrl = process.env.API_BASE_URL;
-  if (!baseUrl) throw new Error('API_BASE_URL is missing.');
-
-  const res = await fetch(new URL('/api/recipes', baseUrl));
-  if (!res.ok) throw new Error(`Recipes API returned ${res.status}`);
-
-  const data: ApiRecipe[] = await res.json();
-  const recipes = data.map((recipe) => ({
-    id: recipe.idMeal,
-    title: recipe.strMeal,
-    imageSrc: recipe.strMealThumb,
-    href: `/recipes/${recipe.idMeal}`,
-  }));
+  const recipes = await getRecipes();
 
   return (
     <>
       <SearchRecipeName recipes={recipes} />
       <HomeRecipeCarousel recipes={recipes} />
+      <Link
+        href="/recipes"
+        className="self-center rounded-xl bg-[#146657] px-7 py-3 font-semibold text-white hover:bg-[#104f43] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#146657]"
+      >
+        Show More
+      </Link>
     </>
   );
 }

@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 
 const navigationLinks = [
-  { label: "Recipes", href: "/" },
+  { label: "Recipes", href: "/recipes" },
   { label: "Log in", href: "/login" },
   { label: "Sign up", href: "/signup" },
 ];
@@ -24,16 +24,7 @@ function HeaderContent({
   onNavigate,
 }: HeaderContentProps) {
   function isActive(href: string) {
-    if (href === "/") {
-      if (!pathname) return true;
-      return (
-        pathname === "/" ||
-        pathname === "/recipes" ||
-        pathname.startsWith("/recipes/")
-      );
-    }
-
-    return pathname === href;
+    return pathname === href || (href === "/recipes" && pathname?.startsWith("/recipes/"));
   }
 
   return (
@@ -98,7 +89,7 @@ function HeaderContent({
               <Link
                 key={href}
                 href={href}
-                aria-current={active ? "page" : undefined}
+                aria-current={pathname === href ? "page" : undefined}
                 onClick={onNavigate}
                 className={`inline-flex min-h-12 w-full items-center justify-center rounded-lg px-4 py-3 text-base font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#164A3D] md:w-auto md:px-7 md:text-lg ${className}`}
               >
