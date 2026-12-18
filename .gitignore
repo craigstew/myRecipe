@@ -29,3 +29,7 @@ Utils.cs
 # No Migrate Reports
 Migrations
 **/migrations/
+
+# Code coverage
+coveragereport/
+**/TestResults/
