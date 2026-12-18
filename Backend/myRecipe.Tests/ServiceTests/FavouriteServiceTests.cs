@@ -185,4 +185,75 @@ public class FavouriteServiceTests
         // Assert
         Assert.That(result, Is.True);
     }
+
+    [Test]
+    public async Task GetFavourites_CallsRepositoryOnce()
+    {
+        // Arrange
+        var userId = 1;
+
+        _mockRepository
+            .Setup(repository => repository.GetFavourites(userId))
+            .ReturnsAsync(new List<FavouriteResponse>());
+
+        // Act
+        await _service.GetFavourites(userId);
+
+        // Assert
+        _mockRepository.Verify(
+            repository => repository.GetFavourites(userId),
+            Times.Once);
+    }
+
+    [Test]
+    public async Task GetFavourites_ReturnsFavourites()
+    {
+        // Arrange
+        var userId = 1;
+
+        var favourites = new List<FavouriteResponse>
+        {
+            new FavouriteResponse
+            {
+                FavouriteId = 5,
+                UserId = 1,
+                IdMeal = "52772",
+                CreationTimeStamp = DateTime.UtcNow
+            },
+            new FavouriteResponse
+            {
+                FavouriteId = 6,
+                UserId = 1,
+                IdMeal = "52813",
+                CreationTimeStamp = DateTime.UtcNow
+            }
+        };
+
+        _mockRepository
+            .Setup(repository => repository.GetFavourites(userId))
+            .ReturnsAsync(favourites);
+
+        // Act
+        var result = await _service.GetFavourites(userId);
+
+        // Assert
+        Assert.That(result, Is.EqualTo(favourites));
+    }
+
+    [Test]
+    public async Task GetFavourites_ReturnsEmptyList_WhenNoFavouritesExist()
+    {
+        // Arrange
+        var userId = 1;
+
+        _mockRepository
+            .Setup(repository => repository.GetFavourites(userId))
+            .ReturnsAsync(new List<FavouriteResponse>());
+
+        // Act
+        var result = await _service.GetFavourites(userId);
+
+        // Assert
+        Assert.That(result, Is.Empty);
+    }
 }
