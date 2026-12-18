@@ -75,6 +75,27 @@ public class FavouriteServiceTests
     }
 
     [Test]
+    public async Task AddFavourite_DoesNotCallAddFavourite_WhenFavouriteAlreadyExists()
+    {
+        // Arrange
+        var userId = 1;
+        var recipeId = "52772";
+
+        _mockRepository
+            .Setup(repository => repository.FavouriteExists(userId, recipeId))
+            .ReturnsAsync(true);
+
+        // Act
+        await _service.AddFavourite(userId, recipeId);
+
+        // Assert
+        _mockRepository.Verify(
+            repository => repository.AddFavourite(
+                It.IsAny<UserFavourite>()),
+            Times.Never);
+    }
+
+    [Test]
     public async Task AddFavourite_ReturnsTrue_WhenFavouriteIsAdded()
     {
         // Arrange
@@ -160,6 +181,27 @@ public class FavouriteServiceTests
         _mockRepository.Verify(
             repository => repository.DeleteFavourite(favourite),
             Times.Once);
+    }
+
+    [Test]
+    public async Task DeleteFavourite_DoesNotCallDeleteFavourite_WhenFavouriteDoesNotExist()
+    {
+        // Arrange
+        var userId = 1;
+        var recipeId = "52772";
+
+        _mockRepository
+            .Setup(repository => repository.GetFavourite(userId, recipeId))
+            .ReturnsAsync((UserFavourite?)null);
+
+        // Act
+        await _service.DeleteFavourite(userId, recipeId);
+
+        // Assert
+        _mockRepository.Verify(
+            repository => repository.DeleteFavourite(
+                It.IsAny<UserFavourite>()),
+            Times.Never);
     }
 
     [Test]
