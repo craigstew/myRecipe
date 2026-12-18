@@ -4,11 +4,7 @@ import SearchRecipeName from './components/SearchRecipeName';
 import { FaHeart } from 'react-icons/fa';
 import Link from 'next/link';
 
-type ApiRecipe = {
-  idMeal: string;
-  strMeal: string;
-  strMealThumb: string;
-};
+import { getRecipes } from './recipes/getRecipes';
 
 async function getSeafoodRecipes(): Promise<ApiRecipe[] | null> {
   try {
@@ -79,6 +75,12 @@ async function SeafoodRecipes() {
     <>
       <SearchRecipeName recipes={recipes} />
       <HomeRecipeCarousel recipes={recipes} />
+      <Link
+        href="/recipes"
+        className="self-center rounded-xl bg-[#146657] px-7 py-3 font-semibold text-white hover:bg-[#104f43] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#146657]"
+      >
+        Show More
+      </Link>
     </>
   );
 }
