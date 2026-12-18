@@ -33,3 +33,21 @@ dotnet test Backend/myRecipe.Tests --filter MyRecipeDbContextTests
 - Users and recipes are seeded.
 - The test database can be dropped.
 - The test database can store a hardcoded user. 
+
+### Code coverage
+To generate a code coverage report, run the following commands from the backend directory:
+1. install ReportGenerator (first time only)
+```bash
+dotnet tool install -g dotnet-reportgenerator-globaltool
+```
+2. run tests and collect coverage
+```bash
+dotnet test myRecipe.Tests/myRecipe.Tests.csproj --collect:"XPlat Code Coverage"
+```
+3. generate html report (excluding migrations)
+```bash
+reportgenerator -reports:"myRecipe.Tests/**/coverage.cobertura.xml" -targetdir:"coveragereport" -reporttypes:Html -classfilters:"-MyRecipeApi.Migrations.*"
+4. view report (mac)
+```bash
+open coveragereport/index.html
+```
