@@ -7,6 +7,8 @@ public interface IUsersRecipesController
 {
     Task<IActionResult> GetUsersRecipes(int userId);
     Task<IActionResult> GetUsersSingleRecipe(int userId, int mealId);
+    Task<IActionResult> DeleteUsersRecipe(int userId, int mealId);
+    Task<IActionResult> UpdateUsersRecipe(int userId, int mealId, CreateRecipeRequest recipe);
 }
 
 [ApiController]
@@ -62,6 +64,50 @@ public class UsersRecipesController : ControllerBase, IUsersRecipesController
         var usersSingleRecipe = await _usersRecipesService.GetUsersSingleRecipe(userId, mealId);
 
         return usersSingleRecipe is null ? NotFound() : Ok(usersSingleRecipe);
+    }
+
+    [Authorize]
+    [HttpDelete("profile/{userId}/recipe/{mealId}")]
+    public async Task<IActionResult> DeleteUsersRecipe(int userId, int mealId)
+    {
+        var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)
+            ?? User.FindFirst(JwtRegisteredClaimNames.Sub);
+
+        if (userIdClaim is null || !int.TryParse(userIdClaim.Value, out var authenticatedUserId))
+        {
+            return Unauthorized();
+        }
+
+        if (userId != authenticatedUserId)
+        {
+            return Forbid();
+        }
+
+        var deleteUsersRecipe = await _usersRecipesService.DeleteUsersRecipe(userId, mealId);
+
+        return deleteUsersRecipe is null ? NotFound() : Ok(deleteUsersRecipe);
+    }
+
+    [Authorize]
+    [HttpPatch("profile/{userId}/recipe/{mealId}")]
+    public async Task<IActionResult> UpdateUsersRecipe(int userId, int mealId, [FromBody] CreateRecipeRequest recipe)
+    {
+        var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)
+            ?? User.FindFirst(JwtRegisteredClaimNames.Sub);
+
+        if (userIdClaim is null || !int.TryParse(userIdClaim.Value, out var authenticatedUserId))
+        {
+            return Unauthorized();
+        }
+
+        if (userId != authenticatedUserId)
+        {
+            return Forbid();
+        }
+
+        var updatedRecipe = await _usersRecipesService.UpdateRecipe(userId, mealId, recipe);
+
+        return updatedRecipe is null ? NotFound() : Ok(updatedRecipe);
     }
 
 }
