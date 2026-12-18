@@ -1,19 +1,33 @@
 'use client';
 
-import { useState } from "react";
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useActionState, useState } from 'react';
+import { signIn as requestLogin } from '@/app/actions/auth';
+import { useAuth } from '@/app/hooks/useAuth';
 
-export default function LoginForm(){
-    const [showPassword, setShowPassword] = useState(false);
-    const [message, setMessage] = useState("");
+export default function LoginForm() {
+  const router = useRouter();
+  const { signIn } = useAuth();
+  const [showPassword, setShowPassword] = useState(false);
 
-    const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  async function handleLogin(_previous: string, formData: FormData) {
+    const response = await requestLogin(formData);
+    if ('error' in response) return response.error;
 
-    setMessage("Login is not connected yet. Please try again once authentication is available.");
-  };
+    try {
+      if (!signIn(response)) return 'Your session is invalid. Please log in again.';
+    } catch {
+      return 'Allow site storage in your browser to stay logged in.';
+    }
 
+    router.replace('/');
+    return '';
+  }
 
-    return (
+  const [message, formAction, pending] = useActionState(handleLogin, '');
+
+  return (
     <div className="w-full max-w-md rounded-[1.75rem] border border-[#e0e9e2] bg-white p-6 shadow-[0_12px_40px_-30px_rgba(23,45,41,0.3)] sm:p-8">
       <div className="mb-8 text-center">
         <h1 className="text-3xl font-bold tracking-tight text-[#173c33]">
@@ -24,7 +38,7 @@ export default function LoginForm(){
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-5">
+      <form action={formAction} className="space-y-5">
         {/* Email */}
         <div>
           <label
@@ -79,12 +93,12 @@ export default function LoginForm(){
         {/* Submit */}
         <button
           type="submit"
-          className="min-h-12 w-full rounded-xl bg-[#164A3D] px-5 py-3 font-semibold text-white transition-colors hover:bg-[#103B31] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#164A3D]"
+          disabled={pending}
+          className="min-h-12 w-full cursor-pointer rounded-xl bg-[#164A3D] px-5 py-3 font-semibold text-white transition-colors hover:bg-[#103B31] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#164A3D] disabled:cursor-wait disabled:opacity-60"
         >
-          Log in
+          {pending ? 'Logging in…' : 'Log in'}
         </button>
 
-        {/* Wireframe feedback */}
         {message && (
           <p
             role="status"
@@ -98,9 +112,9 @@ export default function LoginForm(){
 
       <div className="mt-6 text-center text-sm text-[#52665d]">
         Don&apos;t have an account?{" "}
-        <span className="font-semibold text-[#146657]">
+        <Link href="/signup" className="font-semibold text-[#146657]">
           Sign up
-        </span>
+        </Link>
       </div>
     </div>
   );
