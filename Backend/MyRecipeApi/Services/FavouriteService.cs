@@ -2,7 +2,7 @@ public interface IFavouriteService
 {
     Task<bool> AddFavourite(int userId, string IdMeal);
     Task<bool> DeleteFavourite(int userId, string IdMeal);
-    Task<List<UserFavourite>> GetFavourites(int id);
+    Task<List<FavouriteResponse>> GetFavourites(int id);
 }
 
 public class FavouriteService : IFavouriteService
@@ -44,7 +44,7 @@ public class FavouriteService : IFavouriteService
         return true;
     }
 
-    public async Task<List<UserFavourite>> GetFavourites(int id)
+    public async Task<List<FavouriteResponse>> GetFavourites(int id)
     {
         var userFavourites = await _favouriteRepository.GetFavourites(id);
         return userFavourites;
