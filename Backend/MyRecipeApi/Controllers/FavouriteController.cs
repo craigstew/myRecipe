@@ -52,5 +52,27 @@ public class FavouriteController : ControllerBase, IFavouriteController
         return success is false ? Conflict("Favourite not found") : Ok("Favourite removed");
 
     }
+
+    [Authorize]
+    [HttpGet("users/{id}/favourites")]
+    public async Task<IActionResult> GetFavourites(int id)
+    {
+        var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)
+                      ?? User.FindFirst(JwtRegisteredClaimNames.Sub);
+
+        if (userIdClaim == null || !int.TryParse(userIdClaim.Value, out var userId))
+        {
+            return Unauthorized();
+        }
+
+        if (userId != id)
+        {
+            return Forbid();
+        }
+
+        var userFavourites = await _favouriteService.GetFavourites(userId);
+        return Ok(userFavourites);
+
+    }
     
 }
