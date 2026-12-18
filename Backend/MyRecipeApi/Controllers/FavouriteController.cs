@@ -67,7 +67,7 @@ public class FavouriteController : ControllerBase, IFavouriteController
 
         if (userId != id)
         {
-            return Forbid("You cannot see other user's favourites");
+            return Forbid();
         }
 
         var userFavourites = await _favouriteService.GetFavourites(userId);
