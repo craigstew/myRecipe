@@ -29,7 +29,7 @@ leaving this till everything is in so dw about this
 
 2. Set `JWT:Secret` in `appsettings.json`. Generate a local key with:
 
-    ```
+    ```bash
     openssl rand -base64 32
     ```
 
