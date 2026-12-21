@@ -17,7 +17,7 @@ export default function NotFound() {
           That recipe may have moved or is no longer available.
         </p>
         <Link
-          href="/"
+          href="/recipes"
           className="mt-7 inline-flex min-h-11 items-center justify-center rounded-full bg-[#17483d] px-5 text-sm font-semibold text-white transition hover:bg-[#216451] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#146657]"
         >
           Return to recipes

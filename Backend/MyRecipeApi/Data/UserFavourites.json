@@ -1,0 +1,21 @@
+[
+    {
+        "FavouriteId": 1,
+        "UserId": 2,
+        "IdMeal": "52772",
+        "CreationTimeStamp": "2026-12-15T12:00:00Z"
+
+    },
+    {
+        "FavouriteId": 2,
+        "UserId": 2,
+        "IdMeal": "52774",
+        "CreationTimeStamp": "2026-12-15T12:00:00Z"
+    },
+    {
+        "FavouriteId": 3,
+        "UserId": 4,
+        "IdMeal": "52774",
+        "CreationTimeStamp": "2026-12-15T12:00:00Z"
+    }
+]

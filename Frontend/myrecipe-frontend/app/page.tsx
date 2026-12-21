@@ -10,14 +10,72 @@ type ApiRecipe = {
   strMealThumb: string;
 };
 
+function isApiRecipe(recipe: unknown): recipe is ApiRecipe {
+  if (typeof recipe !== 'object' || recipe === null) return false;
+
+  return (
+    'idMeal' in recipe &&
+    typeof recipe.idMeal === 'string' &&
+    recipe.idMeal.trim().length > 0 &&
+    'strMeal' in recipe &&
+    typeof recipe.strMeal === 'string' &&
+    recipe.strMeal.trim().length > 0 &&
+    'strMealThumb' in recipe &&
+    typeof recipe.strMealThumb === 'string' &&
+    recipe.strMealThumb.trim().length > 0
+  );
+}
+
+async function getSeafoodRecipes(): Promise<ApiRecipe[] | null> {
+  try {
+    const baseUrl = process.env.API_BASE_URL;
+    if (!baseUrl) throw new Error('API_BASE_URL is missing.');
+
+    const res = await fetch(new URL('/api/recipes', baseUrl), {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!res.ok) throw new Error(`Recipes API returned ${res.status}`);
+    if (res.status === 204) return [];
+
+    const data: unknown = await res.json();
+    if (!Array.isArray(data) || !data.every(isApiRecipe)) {
+      throw new Error('Invalid recipe data.');
+    }
+    return data;
+  } catch (error) {
+    console.warn('Could not load seafood recipes.', error);
+    return null;
+  }
+}
+
 async function SeafoodRecipes() {
-  const baseUrl = process.env.API_BASE_URL;
-  if (!baseUrl) throw new Error('API_BASE_URL is missing.');
+  const data = await getSeafoodRecipes();
+  if (!data?.length) {
+    return (
+      <section className="flex flex-col items-start gap-5 rounded-2xl border border-[#cbdcd3] bg-white p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+        <div role="status">
+          <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">
+            {data === null
+              ? 'We couldn’t load the recipes'
+              : 'No seafood recipes are available right now'}
+          </h2>
+          <p className="mt-2 text-[#4b615a]">
+            Try again in a moment or come back later.
+          </p>
+        </div>
+        <form action="/" method="get">
+          <button
+            type="submit"
+            className="min-h-12 cursor-pointer rounded-xl bg-[#146657] px-5 py-3 font-semibold whitespace-nowrap text-white transition-colors hover:bg-[#104f43] active:bg-[#0d4136] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#146657]"
+          >
+            Try again
+          </button>
+        </form>
+      </section>
+    );
+  }
 
-  const res = await fetch(new URL('/api/recipes', baseUrl));
-  if (!res.ok) throw new Error(`Recipes API returned ${res.status}`);
-
-  const data: ApiRecipe[] = await res.json();
   const recipes = data.map((recipe) => ({
     id: recipe.idMeal,
     title: recipe.strMeal,
@@ -29,6 +87,12 @@ async function SeafoodRecipes() {
     <>
       <SearchRecipeName recipes={recipes} />
       <HomeRecipeCarousel recipes={recipes} />
+      <Link
+        href="/recipes"
+        className="self-center rounded-xl bg-[#146657] px-7 py-3 font-semibold text-white hover:bg-[#104f43] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#146657]"
+      >
+        Show More
+      </Link>
     </>
   );
 }

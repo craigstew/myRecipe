@@ -1,6 +1,6 @@
 public interface IRecipeRepository
 {
-    Task<Recipe?> GetSeafoodRecipeById(int id);
+    Task<Recipe?> GetRecipeById(int id);
 }
 
 public class RecipeRepository: IRecipeRepository
@@ -12,7 +12,7 @@ public class RecipeRepository: IRecipeRepository
         _httpClient = httpClient;
     }
 
-    public async Task<Recipe?> GetSeafoodRecipeById(int id)
+    public async Task<Recipe?> GetRecipeById(int id)
     {
         var response = await _httpClient
             .GetFromJsonAsync<RecipeResponse>(
