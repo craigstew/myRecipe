@@ -15,7 +15,7 @@ public class CategoryRecipeControllerTests
     }
 
     [Test]
-    public async Task GetAllSeafood_CallsServiceOnce()
+    public async Task GetRecipes_CallsServiceOnce()
     {
         // Act
         await _controller.GetRecipes();
@@ -25,7 +25,7 @@ public class CategoryRecipeControllerTests
     }
 
     [Test]
-    public async Task GetAllSeafood_ReturnsOkObjectResult_WithRecipes()
+    public async Task GetRecipes_ReturnsOkObjectResult_WithRecipes()
     {
         // Arrange
         var expectedRecipes = new List<CategoryRecipe>
@@ -53,7 +53,7 @@ public class CategoryRecipeControllerTests
     }
 
     [Test]
-    public async Task GetAllSeafood_ReturnsOkObjectResult_WhenListIsEmpty()
+    public async Task GetRecipes_ReturnsOkObjectResult_WhenListIsEmpty()
     {
         // Arrange
         var emptyList = new List<CategoryRecipe>();
