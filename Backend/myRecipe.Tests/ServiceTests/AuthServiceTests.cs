@@ -268,7 +268,7 @@ public class AuthServiceTests
         Assert.That(result.Email, Is.EqualTo(user.Email));
     }
 
-    [Test]
+  [Test]
     public async Task Register_WhenUserAlreadyExistsInDatabase()
     {
         // Arrange
@@ -279,17 +279,31 @@ public class AuthServiceTests
             Password = "password123"
         };
 
+        var existingUser = new User
+        {
+            Name = "Craig",
+            Email = "craig@kpmg.com"
+        };
+
         _mockAuthRepository
-            .Setup(repo => repo.RegisterUser(request))
-            .ThrowsAsync(new InvalidDataException("Account Already Exists"));
+            .Setup(repo => repo.GetUser(request.Email))
+            .ReturnsAsync(existingUser);
 
         // Assert
         Assert.ThrowsAsync<InvalidDataException>(
             async () => await _authService.Register(request));
+
+        _mockAuthRepository.Verify(
+            repo => repo.GetUser(request.Email),
+            Times.Once);
+
+        _mockAuthRepository.Verify(
+            repo => repo.RegisterUser(It.IsAny<RegisterRequest>()),
+            Times.Never);
     }
 
     [Test]
-    public async Task Register_WhenUsersEntryIsMissingFields()
+    public async Task Register_WhenUsersEmailIsMissing()
     {
         // Arrange
         var request = new RegisterRequest
@@ -306,5 +320,57 @@ public class AuthServiceTests
         // Assert
         Assert.ThrowsAsync<InvalidDataException>(
             async () => await _authService.Register(request));
+
+        _mockAuthRepository.Verify(
+            repo => repo.GetUser(It.IsAny<string>()),
+            Times.Never);
+    }
+
+      [Test]
+    public async Task Register_WhenUsersNameIsMissing()
+    {
+        // Arrange
+        var request = new RegisterRequest
+        {
+            Name = "",
+            Email = "craig@kpmg.com",
+            Password = ""
+        };
+
+        _mockAuthRepository
+            .Setup(repo => repo.RegisterUser(request))
+            .ThrowsAsync(new InvalidDataException("Missing Fields"));
+
+        // Assert
+        Assert.ThrowsAsync<InvalidDataException>(
+            async () => await _authService.Register(request));
+        
+        _mockAuthRepository.Verify(
+            repo => repo.GetUser(It.IsAny<string>()),
+            Times.Never);
+    }
+
+      [Test]
+    public async Task Register_WhenUsersPasswordIsMissing()
+    {
+        // Arrange
+        var request = new RegisterRequest
+        {
+            Name = "Craig",
+            Email = "",
+            Password = "password123"
+        };
+
+        _mockAuthRepository
+            .Setup(repo => repo.RegisterUser(request))
+            .ThrowsAsync(new InvalidDataException("Missing Fields"));
+
+        // Assert
+        Assert.ThrowsAsync<InvalidDataException>(
+            async () => await _authService.Register(request));
+        
+        _mockAuthRepository.Verify(
+            repo => repo.GetUser(It.IsAny<string>()),
+            Times.Never);
     }
 }

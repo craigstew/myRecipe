@@ -74,7 +74,7 @@ export default async function RecipePage({
       />
       <div className="relative mx-auto max-w-6xl px-5 py-7 sm:px-8 sm:py-10">
         <Link
-          href="/"
+          href="/recipes"
           className="group inline-flex min-h-11 items-center gap-2 rounded-full border border-[#d8e5dc] bg-white/80 px-4 text-sm font-semibold text-[#245b4d] shadow-sm transition hover:border-[#a9c8b7] hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#146657]"
         >
           <span

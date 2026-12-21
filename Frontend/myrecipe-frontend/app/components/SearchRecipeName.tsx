@@ -7,6 +7,8 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { GoSearch } from 'react-icons/go';
 import type { HomeRecipe } from './HomeRecipeComponent';
 
+import { filterByTitle } from '../recipes/recipeList';
+
 function recipeHref(recipe: HomeRecipe) {
   return recipe.href ?? `/recipes/${recipe.id}`;
 }
@@ -27,7 +29,7 @@ export default function SearchRecipeName({
   const query = search.trim().toLowerCase();
   const showResults = isOpen && query.length > 0;
   const matches = query
-    ? recipes.filter((recipe) => recipe.title.toLowerCase().includes(query))
+    ? filterByTitle(recipes, query)
     : [];
 
   useEffect(() => {

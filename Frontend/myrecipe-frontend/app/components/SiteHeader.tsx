@@ -20,7 +20,6 @@ function HeaderFrame({ children }: { children: ReactNode }) {
         >
           myRecipe
         </Link>
-
         {children}
       </div>
     </header>
@@ -43,23 +42,16 @@ export default function SiteHeader() {
   const router = useRouter();
   const { user, isAuthenticated, isLoading, signOut } = useAuth();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+
   if (isLoading) return <SiteHeaderFallback />;
 
   const navigationLinks = [
-    { label: 'Recipes', href: '/' },
+    { label: 'Recipes', href: '/recipes' },
     ...(isAuthenticated ? [] : guestLinks),
   ];
 
   function isActive(href: string) {
-    if (href === '/') {
-      return (
-        pathname === '/' ||
-        pathname === '/recipes' ||
-        pathname.startsWith('/recipes/')
-      );
-    }
-
-    return pathname === href;
+    return pathname === href || (href === '/recipes' && pathname.startsWith('/recipes/'));
   }
 
   return (
@@ -69,9 +61,7 @@ export default function SiteHeader() {
         className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-[#cbdcd3] text-[#164A3D] hover:bg-[#E1EFE7] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#164A3D] md:hidden"
         aria-controls="primary-navigation"
         aria-expanded={isMenuOpen}
-        aria-label={
-          isMenuOpen ? 'Close navigation menu' : 'Open navigation menu'
-        }
+        aria-label={isMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
         onClick={() => setIsMenuOpen((open) => !open)}
       >
         <svg
@@ -127,8 +117,9 @@ export default function SiteHeader() {
 
         {isAuthenticated && (
           <>
-            <span>Welcome, {user?.name}</span>
-
+            <span className="px-4 py-3 text-sm text-[#164A3D]">
+              Welcome, {user?.name}
+            </span>
             <button
               type="button"
               onClick={() => {

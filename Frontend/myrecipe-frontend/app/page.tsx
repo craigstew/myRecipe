@@ -10,6 +10,22 @@ type ApiRecipe = {
   strMealThumb: string;
 };
 
+function isApiRecipe(recipe: unknown): recipe is ApiRecipe {
+  if (typeof recipe !== 'object' || recipe === null) return false;
+
+  return (
+    'idMeal' in recipe &&
+    typeof recipe.idMeal === 'string' &&
+    recipe.idMeal.trim().length > 0 &&
+    'strMeal' in recipe &&
+    typeof recipe.strMeal === 'string' &&
+    recipe.strMeal.trim().length > 0 &&
+    'strMealThumb' in recipe &&
+    typeof recipe.strMealThumb === 'string' &&
+    recipe.strMealThumb.trim().length > 0
+  );
+}
+
 async function getSeafoodRecipes(): Promise<ApiRecipe[] | null> {
   try {
     const baseUrl = process.env.API_BASE_URL;
@@ -23,15 +39,7 @@ async function getSeafoodRecipes(): Promise<ApiRecipe[] | null> {
     if (res.status === 204) return [];
 
     const data: unknown = await res.json();
-    if (
-      !Array.isArray(data) ||
-      !data.every(
-        (recipe) =>
-          typeof recipe?.idMeal === 'string' && recipe.idMeal.trim() &&
-          typeof recipe.strMeal === 'string' && recipe.strMeal.trim() &&
-          typeof recipe.strMealThumb === 'string' && recipe.strMealThumb.trim(),
-      )
-    ) {
+    if (!Array.isArray(data) || !data.every(isApiRecipe)) {
       throw new Error('Invalid recipe data.');
     }
     return data;
@@ -79,6 +87,12 @@ async function SeafoodRecipes() {
     <>
       <SearchRecipeName recipes={recipes} />
       <HomeRecipeCarousel recipes={recipes} />
+      <Link
+        href="/recipes"
+        className="self-center rounded-xl bg-[#146657] px-7 py-3 font-semibold text-white hover:bg-[#104f43] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#146657]"
+      >
+        Show More
+      </Link>
     </>
   );
 }
