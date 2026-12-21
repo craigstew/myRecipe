@@ -21,13 +21,31 @@ public class AuthRepositoryTests
         _db.Database.EnsureDeleted();
         _db.Database.EnsureCreated();
 
-        _repository = new AuthRepository(_db, new PasswordHasher<User>());
+        _repository = new AuthRepository(_db, new PasswordHasher<User>()); //Tweaked from FavouriteRecipeRepositoryTests.cs, needed PasswordHasher to work// 
     }
 
     [TearDown]
     public void TearDown()
     {
         _db.Dispose();
+    }
+
+    [Test]
+    public async Task GetUser_ReturnsUser_IfEmailExists()
+    {
+        var result = await _repository.GetUser("mo@kpmg.com"); 
+
+        Assert.That(result, Is.Not.Null);
+        Assert.That(result.UserID, Is.EqualTo(3));
+        Assert.That(result.Name, Is.EqualTo("Mo"));
+    }
+
+        [Test]
+    public async Task GetUser_ReturnsNull_IfEmailDoesNotExist()
+    {
+        var result = await _repository.GetUser("james@kpmg.com"); 
+
+        Assert.That(result, Is.Null);
     }
 
 }
