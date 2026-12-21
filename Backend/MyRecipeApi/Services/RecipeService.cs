@@ -1,6 +1,7 @@
 public interface IRecipeService
 {
     Task<Recipe?> GetRecipeById(int id);
+    Task<List<Recipe>> GetRecipesByIngredients(List<string> ingredients);
 }
 
 public class RecipeService: IRecipeService
@@ -17,6 +18,10 @@ public class RecipeService: IRecipeService
     {
         var recipe = await _recipeRepository.GetRecipeById(id);
         return recipe;
+    }
+    public async Task<List<Recipe>> GetRecipesByIngredients(List<string> ingredients)
+    {
+        return await _recipeRepository.GetRecipesByIngredients(ingredients);
     }
 
 }
