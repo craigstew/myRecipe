@@ -17,10 +17,10 @@ public class CategoryRecipeServiceTests
     public async Task GetSeafoodRecipes_CallsRepositoryOnce()
     {
         // Act
-        await _service.GetSeafoodRecipes();
+        await _service.GetRecipes("all", 1);
 
         // Assert
-        _mockRepository.Verify(repo => repo.GetSeafoodRecipes(), Times.Once);
+        _mockRepository.Verify(repo => repo.GetRecipes("all", 1), Times.Once);
     }
 
     [Test]
@@ -38,11 +38,11 @@ public class CategoryRecipeServiceTests
         };
 
         _mockRepository
-            .Setup(repo => repo.GetSeafoodRecipes())
+            .Setup(repo => repo.GetRecipes("all", 1))
             .ReturnsAsync(expectedRecipes);
 
         // Act
-        var result = await _service.GetSeafoodRecipes();
+        var result = await _service.GetRecipes("all", 1);
 
         // Assert
         Assert.That(result, Is.EqualTo(expectedRecipes));
