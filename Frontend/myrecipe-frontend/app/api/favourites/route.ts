@@ -4,6 +4,37 @@ import type { Favourite } from '@/app/types/favourite';
 
 const headers = { 'Cache-Control': 'private, no-store' };
 
+export async function DELETE(request: Request) {
+  const authorization = request.headers.get('authorization');
+  if (!authorization?.startsWith('Bearer ')) {
+    return new Response(null, { status: 401, headers });
+  }
+
+  const recipeId = new URL(request.url).searchParams.get('recipeId');
+  if (!recipeId || !/^\d+$/.test(recipeId)) {
+    return new Response(null, { status: 400, headers });
+  }
+
+  const baseUrl = process.env.API_BASE_URL;
+  if (!baseUrl) return new Response(null, { status: 500, headers });
+
+  try {
+    const response = await fetch(new URL(`/api/recipes/${recipeId}/favourite/delete`, baseUrl), {
+      method: 'DELETE',
+      headers: { Authorization: authorization },
+      signal: request.signal,
+    });
+
+    // The API returns 409 when the favourite was already removed, e.g. in another tab.
+    if (response.ok || response.status === 409) {
+      return new Response(null, { status: 204, headers });
+    }
+    return new Response(null, { status: response.status, headers });
+  } catch {
+    return new Response(null, { status: 502, headers });
+  }
+}
+
 // The catalogue only contains seafood, but users can save other meals too.
 async function findRecipe(baseUrl: string, id: string, signal: AbortSignal) {
   if (!/^\d+$/.test(id)) return null;

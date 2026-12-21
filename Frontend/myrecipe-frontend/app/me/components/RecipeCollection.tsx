@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import HomeRecipeComponent, { type HomeRecipe } from '../../components/HomeRecipeComponent';
 import cookbook from '../cookbook.webp';
 
@@ -8,6 +9,7 @@ interface RecipeCollectionProps {
   emptyTitle: string;
   emptyMessage: string;
   linkLabel: string;
+  renderAction?: (recipe: HomeRecipe) => ReactNode;
 }
 
 export default function RecipeCollection({
@@ -15,13 +17,15 @@ export default function RecipeCollection({
   emptyTitle,
   emptyMessage,
   linkLabel,
+  renderAction,
 }: RecipeCollectionProps) {
   if (recipes.length > 0) {
     return (
       <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {recipes.map((recipe) => (
-          <li key={recipe.id} className="min-w-0">
+          <li key={recipe.id} className="relative flex min-w-0 flex-col">
             <HomeRecipeComponent {...recipe} />
+            {renderAction?.(recipe)}
           </li>
         ))}
       </ul>
