@@ -1,3 +1,6 @@
+[Explicit("These tests call the real MealDB API")] //Explicit to prevent these tests running alongside full test suite and needlessly calling external API // 
+[Category("RealAPI")] //Category so they can be called manually instead// 
+
 public class RecipeRepositoryTests
 {
     private RecipeRepository _testrepository;
