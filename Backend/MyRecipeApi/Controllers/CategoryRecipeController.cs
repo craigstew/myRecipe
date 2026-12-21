@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 
 public interface ICategoryRecipeController
 {
-    Task<IActionResult> GetAllSeafood();
+    Task<IActionResult> GetRecipes(string category = "all", int page = 1);
 }
 
 [ApiController]
@@ -17,10 +17,10 @@ public class CategoryRecipeController : ControllerBase, ICategoryRecipeControlle
     }
 
     [HttpGet("recipes")]
-    public async Task<IActionResult> GetAllSeafood()
+    public async Task<IActionResult> GetRecipes([FromQuery] string category = "all", [FromQuery] int page = 1)
     {
-        var allSeafoodMeals = await _categoryRecipeService.GetSeafoodRecipes();
-        return Ok(allSeafoodMeals);
+        var recipes = await _categoryRecipeService.GetRecipes(category, page);
+        return Ok(recipes);
     }
     
 }

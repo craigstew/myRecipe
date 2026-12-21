@@ -15,17 +15,17 @@ public class CategoryRecipeControllerTests
     }
 
     [Test]
-    public async Task GetAllSeafood_CallsServiceOnce()
+    public async Task GetRecipes_CallsServiceOnce()
     {
         // Act
-        await _controller.GetAllSeafood();
+        await _controller.GetRecipes();
 
         // Assert
-        _mockService.Verify(service => service.GetSeafoodRecipes(), Times.Once);
+        _mockService.Verify(service => service.GetRecipes("all", 1), Times.Once);
     }
 
     [Test]
-    public async Task GetAllSeafood_ReturnsOkObjectResult_WithRecipes()
+    public async Task GetRecipes_ReturnsOkObjectResult_WithRecipes()
     {
         // Arrange
         var expectedRecipes = new List<CategoryRecipe>
@@ -39,11 +39,11 @@ public class CategoryRecipeControllerTests
         };
 
         _mockService
-            .Setup(service => service.GetSeafoodRecipes())
+            .Setup(service => service.GetRecipes("all", 1))
             .ReturnsAsync(expectedRecipes);
 
         // Act
-        var result = await _controller.GetAllSeafood();
+        var result = await _controller.GetRecipes();
 
         // Assert
         Assert.That(result, Is.TypeOf<OkObjectResult>());
@@ -53,17 +53,17 @@ public class CategoryRecipeControllerTests
     }
 
     [Test]
-    public async Task GetAllSeafood_ReturnsOkObjectResult_WhenListIsEmpty()
+    public async Task GetRecipes_ReturnsOkObjectResult_WhenListIsEmpty()
     {
         // Arrange
         var emptyList = new List<CategoryRecipe>();
 
         _mockService
-            .Setup(service => service.GetSeafoodRecipes())
+            .Setup(service => service.GetRecipes("all", 1))
             .ReturnsAsync(emptyList);
 
         // Act
-        var result = await _controller.GetAllSeafood();
+        var result = await _controller.GetRecipes();
 
         // Assert
         Assert.That(result, Is.TypeOf<OkObjectResult>());
