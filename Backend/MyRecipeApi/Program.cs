@@ -57,10 +57,10 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         };
     });
 
+builder.Services.AddHttpClient<IRecipeAIService, RecipeAIService>();
 
 // register authorisation services to allow endpoint access control using [Authorize]
 builder.Services.AddAuthorization();
-
 
 var app = builder.Build();
 
