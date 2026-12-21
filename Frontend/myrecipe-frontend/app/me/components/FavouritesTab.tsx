@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/app/hooks/useAuth';
 import { getFavourites, type FavouritesResult } from '../getFavourites';
-import { removeFavourite } from '../removeFavourite';
+import { updateFavourite } from '@/app/lib/updateFavourite';
 import RecipeCollection from './RecipeCollection';
 
 type FavouritesState = { status: 'loading' } | FavouritesResult;
@@ -31,7 +31,7 @@ export default function FavouritesTab() {
 
   async function handleRemove(recipeId: string) {
     if (!user) return;
-    const result = await removeFavourite(recipeId, user.userId);
+    const result = await updateFavourite(recipeId, user.userId, 'DELETE');
     if (result === 'signed-out') {
       setState({ status: 'signed-out' });
       return;
