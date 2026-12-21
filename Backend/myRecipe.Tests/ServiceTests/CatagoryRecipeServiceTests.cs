@@ -14,7 +14,7 @@ public class CategoryRecipeServiceTests
     }
 
     [Test]
-    public async Task GetSeafoodRecipes_CallsRepositoryOnce()
+    public async Task GetRecipes_CallsRepositoryOnce()
     {
         // Act
         await _service.GetRecipes("all", 1);
@@ -24,7 +24,7 @@ public class CategoryRecipeServiceTests
     }
 
     [Test]
-    public async Task GetSeafoodRecipes_ReturnsRecipes_FromRepository()
+    public async Task GetRecipes_ReturnsRecipes_FromRepository()
     {
         // Arrange
         var expectedRecipes = new List<CategoryRecipe>
