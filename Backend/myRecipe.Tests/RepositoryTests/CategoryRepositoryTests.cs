@@ -17,7 +17,7 @@ public class CategoryRepositoryTests
     {
         List<CategoryRecipe> result = await _testrepository.GetSeafoodRecipes();
 
-        Assert.That(result, Is.Not.Null); 
+        Assert.That(result, Is.Not.Empty); //Repository always returns list, even empty list so cant use Not.Null// 
     }
 
     [Test]
