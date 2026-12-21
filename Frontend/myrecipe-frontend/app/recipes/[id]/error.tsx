@@ -32,7 +32,7 @@ export default function Error({
             Try again
           </button>
           <Link
-            href="/"
+            href="/recipes"
             className="inline-flex min-h-11 items-center justify-center rounded-full border border-[#d8e5dc] bg-white px-5 text-sm font-semibold text-[#245b4d] transition hover:bg-[#f3f8f4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#146657]"
           >
             Back to recipes

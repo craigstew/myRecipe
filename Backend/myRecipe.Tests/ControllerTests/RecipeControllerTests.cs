@@ -17,34 +17,34 @@ public class RecipeControllerTests
     }
 
     [Test]
-    public async Task GetSeafoodRecipeById_CallsServiceMethodOnce()
+    public async Task GetRecipeById_CallsServiceMethodOnce()
     {
         // Arrange
         int inputId = 2;
 
         // Act
-        await _recipeController.GetSeafoodById(inputId);
+        await _recipeController.GetRecipeById(inputId);
 
         // Assert
-        _mockService.Verify(mock => mock.GetSeafoodRecipeById(inputId), Times.Exactly(1));
+        _mockService.Verify(mock => mock.GetRecipeById(inputId), Times.Exactly(1));
     }
 
     [Test]
-    public async Task GetSeafoodRecipeById_ReturnsNotFoundResult_WithInvalidId()
+    public async Task GetRecipeById_ReturnsNotFoundResult_WithInvalidId()
     {
         int inputId = 99999999;
 
         _mockService.Setup(
-            mock => mock.GetSeafoodRecipeById(inputId)
+            mock => mock.GetRecipeById(inputId)
         ).ReturnsAsync((Recipe?)null);
 
-        var result = await _recipeController.GetSeafoodById(inputId);
+        var result = await _recipeController.GetRecipeById(inputId);
 
         Assert.That(result, Is.TypeOf<NotFoundResult>());
     }
 
     [Test]
-    public async Task GetSeafoodRecipeById_ReturnsOkObjectResult_WithValidId()
+    public async Task GetRecipeById_ReturnsOkObjectResult_WithValidId()
     {
     int inputId = 52764;
 
@@ -79,10 +79,10 @@ public class RecipeControllerTests
 
 
     _mockService.Setup(
-        mock => mock.GetSeafoodRecipeById(inputId)
+        mock => mock.GetRecipeById(inputId)
     ).ReturnsAsync(expectedServiceReturn);
 
-    var result = await _recipeController.GetSeafoodById(inputId);
+    var result = await _recipeController.GetRecipeById(inputId);
 
     Assert.That(result, Is.TypeOf<OkObjectResult>());
 

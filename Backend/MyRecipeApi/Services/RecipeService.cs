@@ -1,6 +1,6 @@
 public interface IRecipeService
 {
-    Task<Recipe?> GetSeafoodRecipeById(int id);
+    Task<Recipe?> GetRecipeById(int id);
 }
 
 public class RecipeService: IRecipeService
@@ -13,10 +13,10 @@ public class RecipeService: IRecipeService
         _recipeRepository = recipeRepository;
     }
 
-    public async Task<Recipe?> GetSeafoodRecipeById(int id)
+    public async Task<Recipe?> GetRecipeById(int id)
     {
-        var seafoodRecipeById = await _recipeRepository.GetSeafoodRecipeById(id);
-        return seafoodRecipeById;
+        var recipe = await _recipeRepository.GetRecipeById(id);
+        return recipe;
     }
 
 }

@@ -14,23 +14,23 @@ public class RecipeServiceTests
     }
 
     [Test]
-    public async Task GetSeafoodRecipeById_CallsRepositoryOnce_WithCorrectId()
+    public async Task GetRecipeById_CallsRepositoryOnce_WithCorrectId()
     {
         int inputId = 52764;
         _mockRepository
-            .Setup(repo => repo.GetSeafoodRecipeById(inputId))
+            .Setup(repo => repo.GetRecipeById(inputId))
             .ReturnsAsync((Recipe?)null);
 
-        await _recipeService.GetSeafoodRecipeById(inputId);
+        await _recipeService.GetRecipeById(inputId);
 
         _mockRepository.Verify(
-            repo => repo.GetSeafoodRecipeById(inputId),
+            repo => repo.GetRecipeById(inputId),
             Times.Once
         );
     }
 
     [Test]
-    public async Task GetSeafoodRecipeById_ReturnsRecipes_WhenRepositoryFindsMatch()
+    public async Task GetRecipeById_ReturnsRecipes_WhenRepositoryFindsMatch()
     {
         int inputId = 52764;
         var expectedRecipe =
@@ -43,26 +43,26 @@ public class RecipeServiceTests
             };
 
         _mockRepository
-            .Setup(repo => repo.GetSeafoodRecipeById(inputId))
+            .Setup(repo => repo.GetRecipeById(inputId))
             .ReturnsAsync(expectedRecipe);
 
-        var result = await _recipeService.GetSeafoodRecipeById(inputId);
+        var result = await _recipeService.GetRecipeById(inputId);
 
         Assert.That(result, Is.Not.Null);
         Assert.That(result, Is.SameAs(expectedRecipe));
     }
 
     [Test]
-    public async Task GetSeafoodRecipeById_ReturnsNull_WhenRepositoryReturnsEmpty()
+    public async Task GetRecipeById_ReturnsNull_WhenRepositoryReturnsEmpty()
     {
         int inputId = 99999999;
 
 
         _mockRepository
-            .Setup(repo => repo.GetSeafoodRecipeById(inputId))
+            .Setup(repo => repo.GetRecipeById(inputId))
             .ReturnsAsync((Recipe?)null);
 
-        var result = await _recipeService.GetSeafoodRecipeById(inputId);
+        var result = await _recipeService.GetRecipeById(inputId);
 
         Assert.That(result, Is.Null);
     }
