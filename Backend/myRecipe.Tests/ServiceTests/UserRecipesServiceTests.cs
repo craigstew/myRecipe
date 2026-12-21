@@ -12,9 +12,9 @@ public class UsersRecipesServiceTests
         _service = new UsersRecipesService(_mockRepository.Object);
     }
 
-    private static UserRecipe BuildRecipe(int userId, int mealId) => new UserRecipe
+    private static UserRecipe BuildRecipe(int userId, int IdMeal) => new UserRecipe
     {
-        IdMeal = mealId,
+        IdMeal = IdMeal,
         UserID = userId,
         MealName = "Test Pasta",
         MealCategory = "Pasta",
@@ -86,7 +86,7 @@ public class UsersRecipesServiceTests
     // ---------- GetUsersSingleRecipe ----------
 
     [Test]
-    public async Task GetUsersSingleRecipe_CallsRepositoryOnce_WithUserIdAndMealId()
+    public async Task GetUsersSingleRecipe_CallsRepositoryOnce_WithUserIdAndIdMeal()
     {
         // Arrange
         _mockRepository
@@ -135,7 +135,7 @@ public class UsersRecipesServiceTests
     // ---------- DeleteUsersRecipe ----------
 
     [Test]
-    public async Task DeleteUsersRecipe_CallsRepositoryOnce_WithUserIdAndMealId()
+    public async Task DeleteUsersRecipe_CallsRepositoryOnce_WithUserIdAndIdMeal()
     {
         // Arrange
         _mockRepository
@@ -184,7 +184,7 @@ public class UsersRecipesServiceTests
     // ---------- UpdateRecipe ----------
 
     [Test]
-    public async Task UpdateRecipe_CallsRepositoryOnce_WithUserIdMealIdAndRequest()
+    public async Task UpdateRecipe_CallsRepositoryOnce_WithUserIdIdMealAndRequest()
     {
         // Arrange
         var request = BuildRequest();

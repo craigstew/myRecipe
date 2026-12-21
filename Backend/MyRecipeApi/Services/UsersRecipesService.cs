@@ -1,9 +1,9 @@
 public interface IUsersRecipesService
 {
     Task<List<UserRecipe>> GetUsersRecipes(int userId);
-    Task<UserRecipe?> GetUsersSingleRecipe(int userId, int mealId);
-    Task<UserRecipe?> DeleteUsersRecipe(int userId, int mealId);
-    Task<UserRecipe?> UpdateRecipe(int userId, int mealId, CreateRecipeRequest recipe);
+    Task<UserRecipe?> GetUsersSingleRecipe(int userId, int IdMeal);
+    Task<UserRecipe?> DeleteUsersRecipe(int userId, int IdMeal);
+    Task<UserRecipe?> UpdateRecipe(int userId, int IdMeal, CreateRecipeRequest recipe);
 }
 
 public class UsersRecipesService: IUsersRecipesService
@@ -23,23 +23,23 @@ public class UsersRecipesService: IUsersRecipesService
         return usersRecipes;
     }
 
-    public async Task<UserRecipe?> GetUsersSingleRecipe(int userId, int mealId)
+    public async Task<UserRecipe?> GetUsersSingleRecipe(int userId, int IdMeal)
     {
-        var usersSingleRecipe = await _usersRecipesRepository.GetUsersSingleRecipe(userId, mealId);
+        var usersSingleRecipe = await _usersRecipesRepository.GetUsersSingleRecipe(userId, IdMeal);
 
         return usersSingleRecipe;
     }
 
-    public async Task<UserRecipe?> DeleteUsersRecipe(int userId, int mealId)
+    public async Task<UserRecipe?> DeleteUsersRecipe(int userId, int IdMeal)
     {
-        var deleteUsersRecipe = await _usersRecipesRepository.DeleteUsersRecipe(userId, mealId);
+        var deleteUsersRecipe = await _usersRecipesRepository.DeleteUsersRecipe(userId, IdMeal);
 
         return deleteUsersRecipe;
     }
 
-    public async Task<UserRecipe?> UpdateRecipe(int userId, int mealId, CreateRecipeRequest recipe)
+    public async Task<UserRecipe?> UpdateRecipe(int userId, int IdMeal, CreateRecipeRequest recipe)
     {
-        var updateRecipe = await _usersRecipesRepository.UpdateRecipe(userId, mealId, recipe);
+        var updateRecipe = await _usersRecipesRepository.UpdateRecipe(userId, IdMeal, recipe);
 
         return updateRecipe;
     }

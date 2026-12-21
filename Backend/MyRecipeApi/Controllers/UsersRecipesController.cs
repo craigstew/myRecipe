@@ -6,9 +6,9 @@ using Microsoft.AspNetCore.Mvc;
 public interface IUsersRecipesController
 {
     Task<IActionResult> GetUsersRecipes(int userId);
-    Task<IActionResult> GetUsersSingleRecipe(int userId, int mealId);
-    Task<IActionResult> DeleteUsersRecipe(int userId, int mealId);
-    Task<IActionResult> UpdateUsersRecipe(int userId, int mealId, CreateRecipeRequest recipe);
+    Task<IActionResult> GetUsersSingleRecipe(int userId, int IdMeal);
+    Task<IActionResult> DeleteUsersRecipe(int userId, int IdMeal);
+    Task<IActionResult> UpdateUsersRecipe(int userId, int IdMeal, CreateRecipeRequest recipe);
 }
 
 [ApiController]
@@ -45,8 +45,8 @@ public class UsersRecipesController : ControllerBase, IUsersRecipesController
     }
 
     [Authorize]
-    [HttpGet("profile/{userId}/recipe/{mealId}")]
-    public async Task<IActionResult> GetUsersSingleRecipe(int userId, int mealId)
+    [HttpGet("profile/{userId}/recipe/{IdMeal}")]
+    public async Task<IActionResult> GetUsersSingleRecipe(int userId, int IdMeal)
     {
         var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)
             ?? User.FindFirst(JwtRegisteredClaimNames.Sub);
@@ -61,14 +61,14 @@ public class UsersRecipesController : ControllerBase, IUsersRecipesController
             return Forbid();
         }
 
-        var usersSingleRecipe = await _usersRecipesService.GetUsersSingleRecipe(userId, mealId);
+        var usersSingleRecipe = await _usersRecipesService.GetUsersSingleRecipe(userId, IdMeal);
 
         return usersSingleRecipe is null ? NotFound() : Ok(usersSingleRecipe);
     }
 
     [Authorize]
-    [HttpDelete("profile/{userId}/recipe/{mealId}")]
-    public async Task<IActionResult> DeleteUsersRecipe(int userId, int mealId)
+    [HttpDelete("profile/{userId}/recipe/{IdMeal}")]
+    public async Task<IActionResult> DeleteUsersRecipe(int userId, int IdMeal)
     {
         var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)
             ?? User.FindFirst(JwtRegisteredClaimNames.Sub);
@@ -83,14 +83,14 @@ public class UsersRecipesController : ControllerBase, IUsersRecipesController
             return Forbid();
         }
 
-        var deleteUsersRecipe = await _usersRecipesService.DeleteUsersRecipe(userId, mealId);
+        var deleteUsersRecipe = await _usersRecipesService.DeleteUsersRecipe(userId, IdMeal);
 
         return deleteUsersRecipe is null ? NotFound() : Ok(deleteUsersRecipe);
     }
 
     [Authorize]
-    [HttpPatch("profile/{userId}/recipe/{mealId}")]
-    public async Task<IActionResult> UpdateUsersRecipe(int userId, int mealId, [FromBody] CreateRecipeRequest recipe)
+    [HttpPatch("profile/{userId}/recipe/{IdMeal}")]
+    public async Task<IActionResult> UpdateUsersRecipe(int userId, int IdMeal, [FromBody] CreateRecipeRequest recipe)
     {
         var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)
             ?? User.FindFirst(JwtRegisteredClaimNames.Sub);
@@ -105,7 +105,7 @@ public class UsersRecipesController : ControllerBase, IUsersRecipesController
             return Forbid();
         }
 
-        var updatedRecipe = await _usersRecipesService.UpdateRecipe(userId, mealId, recipe);
+        var updatedRecipe = await _usersRecipesService.UpdateRecipe(userId, IdMeal, recipe);
 
         return updatedRecipe is null ? NotFound() : Ok(updatedRecipe);
     }

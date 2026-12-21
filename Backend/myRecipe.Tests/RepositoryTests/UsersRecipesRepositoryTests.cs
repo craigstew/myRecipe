@@ -38,9 +38,9 @@ public class UsersRecipesRepositoryTests
         _db.Dispose();
     }
 
-    private static UserRecipe BuildRecipe(int userId, int mealId) => new UserRecipe
+    private static UserRecipe BuildRecipe(int userId, int IdMeal) => new UserRecipe
     {
-        IdMeal = mealId,
+        IdMeal = IdMeal,
         UserID = userId,
         MealName = "Test Pasta",
         MealCategory = "Pasta",

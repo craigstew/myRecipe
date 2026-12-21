@@ -3,9 +3,9 @@ using Microsoft.EntityFrameworkCore;
 public interface IUsersRecipesRepository
 {
      Task<List<UserRecipe>>GetUsersRecipes(int userId);
-     Task<UserRecipe?> GetUsersSingleRecipe(int userId, int mealId);
-     Task<UserRecipe?> DeleteUsersRecipe(int userId, int mealId);
-     Task<UserRecipe?> UpdateRecipe(int userId, int mealId, CreateRecipeRequest recipe);
+     Task<UserRecipe?> GetUsersSingleRecipe(int userId, int IdMeal);
+     Task<UserRecipe?> DeleteUsersRecipe(int userId, int IdMeal);
+     Task<UserRecipe?> UpdateRecipe(int userId, int IdMeal, CreateRecipeRequest recipe);
 }
 
 public class UsersRecipesRepository: IUsersRecipesRepository
@@ -24,16 +24,16 @@ public class UsersRecipesRepository: IUsersRecipesRepository
             .ToListAsync();
     }
 
-    public async Task<UserRecipe?> GetUsersSingleRecipe(int userId, int mealId)
+    public async Task<UserRecipe?> GetUsersSingleRecipe(int userId, int IdMeal)
     {
         return await _database.Recipes
-            .FirstOrDefaultAsync(recipe => recipe.UserID == userId && recipe.IdMeal == mealId);
+            .FirstOrDefaultAsync(recipe => recipe.UserID == userId && recipe.IdMeal == IdMeal);
     }
 
-    public async Task<UserRecipe?> DeleteUsersRecipe(int userId, int mealId)
+    public async Task<UserRecipe?> DeleteUsersRecipe(int userId, int IdMeal)
     {
         var recipe = await _database.Recipes
-            .FirstOrDefaultAsync(recipe => recipe.UserID == userId && recipe.IdMeal == mealId);
+            .FirstOrDefaultAsync(recipe => recipe.UserID == userId && recipe.IdMeal == IdMeal);
 
         if (recipe is null)
         {
@@ -46,10 +46,10 @@ public class UsersRecipesRepository: IUsersRecipesRepository
         return recipe;
     }
 
-    public async Task<UserRecipe?> UpdateRecipe(int userId, int mealId, CreateRecipeRequest recipe)
+    public async Task<UserRecipe?> UpdateRecipe(int userId, int IdMeal, CreateRecipeRequest recipe)
     {
         var existingRecipe = await _database.Recipes
-            .FirstOrDefaultAsync(recipe => recipe.UserID == userId && recipe.IdMeal == mealId);
+            .FirstOrDefaultAsync(recipe => recipe.UserID == userId && recipe.IdMeal == IdMeal);
 
         if (existingRecipe is null)
         {

@@ -28,9 +28,9 @@ public class UsersRecipesControllerTests
         };
     }
 
-    private static UserRecipe BuildRecipe(int userId, int mealId) => new UserRecipe
+    private static UserRecipe BuildRecipe(int userId, int IdMeal) => new UserRecipe
     {
-        IdMeal = mealId,
+        IdMeal = IdMeal,
         UserID = userId,
         MealName = "Test Pasta",
         MealCategory = "Pasta",
