@@ -23,6 +23,10 @@ public class FavouriteRepositoryTests
         _repository = new FavouriteRepository(_db);
     }
 
-
+    [TearDown]
+    public void TearDown()
+    {
+        _db.Dispose();
+    }
 
 }
