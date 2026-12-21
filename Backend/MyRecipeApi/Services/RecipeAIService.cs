@@ -54,7 +54,7 @@ public class RecipeAIService : IRecipeAIService
             await _recipeService.GetRecipesByIngredients(
                 cleanIngredients);
 
-        if (availableRecipes == null || !availableRecipes.Any())
+        if (!availableRecipes.Any())
             return new RecipeAIResponse
             {
                 Message = "I couldn't find any recipes using those ingredients. Try entering some different ingredients.",
