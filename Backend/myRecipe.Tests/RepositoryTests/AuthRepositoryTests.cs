@@ -40,12 +40,37 @@ public class AuthRepositoryTests
         Assert.That(result.Name, Is.EqualTo("Mo"));
     }
 
-        [Test]
+    [Test]
     public async Task GetUser_ReturnsNull_IfEmailDoesNotExist()
     {
-        var result = await _repository.GetUser("james@kpmg.com"); 
+        var result = await _repository.GetUser("James@kpmg.com"); 
 
         Assert.That(result, Is.Null);
+    }
+
+    [Test]
+    public async Task RegisterUser_SavesToDb_CheckDb()
+    {
+        var registerquery = new RegisterRequest{Name = "James", Email = "James@kpmg.com", Password = "Thisisatest123"};
+
+        var result = await _repository.RegisterUser(registerquery);
+
+        Assert.That(result, Is.Not.Null);
+        Assert.That(result.Name, Is.EqualTo("James"));
+        Assert.That(result.Email, Is.EqualTo("James@kpmg.com"));
+        Assert.That(await _db.Users.AnyAsync(newuser => newuser.Email == "James@kpmg.com"), Is.True);
+    }
+
+    [Test]
+    public async Task RegisterUser_SavesToDb_HashesPassword()
+    {
+        var registerquery = new RegisterRequest{Name = "James", Email = "James@kpmg.com", Password = "Thisisatest123"};
+
+        await _repository.RegisterUser(registerquery);
+        var savedentry_in_db = await _db.Users.SingleAsync(addeduser => addeduser.Email == "James@kpmg.com");
+
+        Assert.That(savedentry_in_db.Password, Is.Not.EqualTo("Thisisatest123")); //Basic string check//
+        Assert.That(new PasswordHasher<User>().VerifyHashedPassword(savedentry_in_db, savedentry_in_db.Password, "Thisisatest123"), Is.EqualTo(PasswordVerificationResult.Success)); //Full hashed password check//
     }
 
 }
