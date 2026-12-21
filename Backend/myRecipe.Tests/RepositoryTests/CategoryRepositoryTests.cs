@@ -13,33 +13,33 @@ public class CategoryRepositoryTests
     }
 
     [Test]
-    public async Task GetSeafoodRecipes_ReturnsAllMeals_ContactRealAPI()
+    public async Task GetRecipes_ReturnsAllMeals_ContactRealAPI()
     {
-        List<CategoryRecipe> result = await _testrepository.GetSeafoodRecipes();
+        List<CategoryRecipe> result = await _testrepository.GetRecipes("all", 1);
 
         Assert.That(result, Is.Not.Empty); //Repository always returns list, even empty list so cant use Not.Null// 
     }
 
     [Test]
-    public async Task GetSeafoodRecipes_KnownMealID_ContactRealAPI()
+    public async Task GetRecipes_KnownMealID_ContactRealAPI()
     {
-        List<CategoryRecipe> result = await _testrepository.GetSeafoodRecipes();
+        List<CategoryRecipe> result = await _testrepository.GetRecipes("all", 1);
 
-        Assert.That(result.Select(mealcheck => mealcheck.IdMeal), Does.Contain("52764")); //52764 is Garides Saganaki on MealDb, a prawn based seafood dish//
+        Assert.That(result.Select(mealcheck => mealcheck.IdMeal), Does.Contain("52929")); //52929 is Timbits on MealDb, a dessert dish//
     }
 
     [Test]
     public async Task GetSeafoodRecipes_NonSeafoodMeal_FilteredOut_ContactRealAPI()
     {
-        List<CategoryRecipe> result = await _testrepository.GetSeafoodRecipes();
+        List<CategoryRecipe> result = await _testrepository.GetRecipes("Seafood", 1);
 
         Assert.That(result.Select(mealcheck => mealcheck.IdMeal), Does.Not.Contain("52772")); //52772 is Teriyaki Chicken Casserole on MealDb hence should not be filtered by GetSeafoodRecipes//
     }
 
     [Test]
-    public async Task GetSeafoodRecipes_EveryMealIsCompatibleWithFrontend_Check_ContactRealAPI() //CAREFUL, this will call API a lot of times//
+    public async Task GetRecipes_EveryMealIsCompatibleWithFrontend_Check_ContactRealAPI() //CAREFUL, this will call API a lot of times//
     {
-        List<CategoryRecipe> result = await _testrepository.GetSeafoodRecipes();
+        List<CategoryRecipe> result = await _testrepository.GetRecipes("all", 1);
 
         foreach(CategoryRecipe meal in result)
         {
