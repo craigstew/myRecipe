@@ -4,8 +4,8 @@ public class RecipeFilterResponse
 
     public class Meal
     {
-        public string IdMeal { get; set; }
-        public string StrMeal { get; set; }
-        public string StrMealThumb { get; set; }
+        public string IdMeal { get; set; } = string.Empty;
+        public string StrMeal { get; set; } = string.Empty;
+        public string StrMealThumb { get; set; } = string.Empty;
     }
 }

@@ -3,15 +3,15 @@ using System.ComponentModel.DataAnnotations;
 public class Recipe
 {
     [Key]
-    public string IdMeal { get; set; }
+    public string IdMeal { get; set; } = string.Empty;
 
-    public string StrMeal { get; set; }
+    public string StrMeal { get; set; } = string.Empty;
     public string? StrMealAlternate { get; set; }
-    public string StrCategory { get; set; }
+    public string StrCategory { get; set; } = string.Empty;
     public string? StrArea { get; set; }
-    public string StrCountry { get; set; }
-    public string StrInstructions { get; set; }
-    public string StrMealThumb { get; set; }
+    public string StrCountry { get; set; } = string.Empty;
+    public string StrInstructions { get; set; } = string.Empty;
+    public string StrMealThumb { get; set; } = string.Empty;
     public string? StrTags { get; set; }
     public string? StrYoutube { get; set; }
 
