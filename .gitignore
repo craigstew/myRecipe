@@ -29,8 +29,6 @@ Utils.cs
 # No Migrate Reports
 Migrations
 **/migrations/
-!Backend/MyRecipeApi/Migrations/
-!Backend/MyRecipeApi/Migrations/*.cs
 
 # Code coverage
 coveragereport/
