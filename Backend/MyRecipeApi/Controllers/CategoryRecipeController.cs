@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using System.Globalization;
 
 public interface ICategoryRecipeController
 {
@@ -19,8 +20,9 @@ public class CategoryRecipeController : ControllerBase, ICategoryRecipeControlle
     [HttpGet("recipes")]
     public async Task<IActionResult> GetRecipes([FromQuery] string category = "all", [FromQuery] int page = 1)
     {
-        var recipes = await _categoryRecipeService.GetRecipes(category, page);
-        return Ok(recipes);
+        var result = await _categoryRecipeService.GetRecipes(category, page);
+        Response.Headers["X-Total-Pages"] = result.TotalPages.ToString(CultureInfo.InvariantCulture);
+        return Ok(result.Recipes);
     }
     
 }

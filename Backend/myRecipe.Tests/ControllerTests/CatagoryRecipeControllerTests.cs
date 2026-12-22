@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Http;
 using Moq;
 using NUnit.Framework;
 
@@ -11,7 +12,14 @@ public class CategoryRecipeControllerTests
     public void Setup()
     {
         _mockService = new Mock<ICategoryRecipeService>();
+        _mockService
+            .Setup(service => service.GetRecipes(It.IsAny<string>(), It.IsAny<int>()))
+            .ReturnsAsync(new CategoryRecipePage(new List<CategoryRecipe>(), 0));
         _controller = new CategoryRecipeController(_mockService.Object);
+        _controller.ControllerContext = new ControllerContext
+        {
+            HttpContext = new DefaultHttpContext()
+        };
     }
 
     [Test]
@@ -40,7 +48,7 @@ public class CategoryRecipeControllerTests
 
         _mockService
             .Setup(service => service.GetRecipes("all", 1))
-            .ReturnsAsync(expectedRecipes);
+            .ReturnsAsync(new CategoryRecipePage(expectedRecipes, 3));
 
         // Act
         var result = await _controller.GetRecipes();
@@ -50,6 +58,7 @@ public class CategoryRecipeControllerTests
 
         var okResult = result as OkObjectResult;
         Assert.That(okResult?.Value, Is.EqualTo(expectedRecipes));
+        Assert.That(_controller.Response.Headers["X-Total-Pages"], Is.EqualTo("3"));
     }
 
     [Test]
@@ -60,7 +69,7 @@ public class CategoryRecipeControllerTests
 
         _mockService
             .Setup(service => service.GetRecipes("all", 1))
-            .ReturnsAsync(emptyList);
+            .ReturnsAsync(new CategoryRecipePage(emptyList, 0));
 
         // Act
         var result = await _controller.GetRecipes();
