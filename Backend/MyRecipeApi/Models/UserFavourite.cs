@@ -6,6 +6,6 @@ public class UserFavourite
     [Required]
     public int UserId { get; set; }
     [Required]
-    public string IdMeal { get; set; }
+    public string IdMeal { get; set; } = string.Empty;
     public DateTime CreationTimeStamp { get; set; } = DateTime.UtcNow;
 }

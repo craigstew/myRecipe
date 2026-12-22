@@ -1,8 +1,8 @@
 public class RegisterResponse
 {
-    public string UserId { get; set; }
-    public string Name { get; set; }
-    public string Email { get; set; }
+    public string UserId { get; set; } = string.Empty;
+    public string Name { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
     public DateTime CreationTimeStamp { get; set; }
 
 }

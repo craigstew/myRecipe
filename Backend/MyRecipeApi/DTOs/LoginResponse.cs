@@ -1,7 +1,7 @@
 public class LoginResponse
 {
-    public string TokenType { get; set; }
-    public string BearerToken { get; set; }
-    public UserResponse User { get; set; }
+    public string TokenType { get; set; } = string.Empty;
+    public string BearerToken { get; set; } = string.Empty;
+    public UserResponse User { get; set; } = new();
 
 }
