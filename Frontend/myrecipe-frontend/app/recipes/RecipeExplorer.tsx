@@ -74,7 +74,7 @@ export default function RecipeExplorer({ recipes }: { recipes: Recipe[] }) {
       <section aria-labelledby="results-heading" className="mt-8 border-t border-[#dce7e1] pt-6">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
           <h2 id="results-heading" className="text-2xl font-semibold tracking-tight">
-            Seafood recipes
+            All recipes
           </h2>
           <div className="flex flex-wrap items-center gap-4 text-sm text-[#4b615a]">
             <p role="status">Showing {visible.length} of {total}</p>
