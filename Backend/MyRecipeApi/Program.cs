@@ -18,9 +18,6 @@ builder.Services.AddDbContext<MyRecipeDbContext>(options =>
     options.UseNpgsql(recipeDatabaseConnectionString)
 );
 
-var recipeApiUrl = builder.Configuration.GetConnectionString("RECIPEAPI")
-    ?? throw new InvalidOperationException("RECIPEAPI connection string is missing.");
-
 var recipeApiUrl = builder.Configuration.GetConnectionString("RECIPEAPI");
 
 if (string.IsNullOrWhiteSpace(recipeApiUrl))
