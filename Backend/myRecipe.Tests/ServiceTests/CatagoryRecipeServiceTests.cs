@@ -39,12 +39,13 @@ public class CategoryRecipeServiceTests
 
         _mockRepository
             .Setup(repo => repo.GetRecipes("all", 1))
-            .ReturnsAsync(expectedRecipes);
+            .ReturnsAsync(new CategoryRecipePage(expectedRecipes, 1));
 
         // Act
         var result = await _service.GetRecipes("all", 1);
 
         // Assert
-        Assert.That(result, Is.EqualTo(expectedRecipes));
+        Assert.That(result.Recipes, Is.EqualTo(expectedRecipes));
+        Assert.That(result.TotalPages, Is.EqualTo(1));
     }
 }

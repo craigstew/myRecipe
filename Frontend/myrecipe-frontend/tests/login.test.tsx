@@ -9,14 +9,16 @@ import { getSession } from '@/app/lib/session';
 import { mockFetch, session } from './fixtures';
 
 const replace = vi.hoisted(() => vi.fn());
+const pathname = vi.hoisted(() => vi.fn(() => '/login'));
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ replace }),
-  usePathname: () => '/login',
+  usePathname: () => pathname(),
 }));
 
 afterEach(() => {
   cleanup();
   localStorage.clear();
+  pathname.mockReturnValue('/login');
 });
 
 async function submitLogin() {
@@ -34,18 +36,20 @@ async function submitLogin() {
 }
 
 it('updates the header after login and clears the session and navigation on logout', async () => {
+  pathname.mockReturnValue('/me');
   const account = session();
   mockFetch().mockResolvedValue(Response.json(account));
   const user = await submitLogin();
-  const profile = await screen.findByRole('link', { name: /Welcome, Test Cook/ });
+  const profile = await screen.findByRole('link', { name: 'Profile' });
   expect(profile.getAttribute('href')).toBe('/me');
+  expect(profile.getAttribute('aria-current')).toBe('page');
   expect(getSession()?.user).toEqual(account.user);
   expect(replace).toHaveBeenCalledWith('/');
 
   await user.click(screen.getByRole('button', { name: 'Open navigation menu' }));
   await user.click(screen.getByRole('button', { name: 'Log out' }));
   expect(getSession()).toBeNull();
-  expect(screen.queryByRole('link', { name: /Welcome/ })).toBeNull();
+  expect(screen.queryByRole('link', { name: 'Profile' })).toBeNull();
   expect(screen.getByRole('button', { name: 'Open navigation menu' }).getAttribute('aria-expanded')).toBe('false');
   expect(replace).toHaveBeenLastCalledWith('/login');
 });

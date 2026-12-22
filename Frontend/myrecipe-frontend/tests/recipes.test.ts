@@ -1,9 +1,48 @@
 import { describe, expect, it, vi } from 'vitest';
-import { getRecipes } from '@/app/recipes/getRecipes';
+import { getRecipePage, getRecipes } from '@/app/recipes/getRecipes';
 import { getHomeRecipes } from '@/app/recipes/getHomeRecipes';
 import { meal, mockFetch } from './fixtures';
 
 describe('recipe catalogue', () => {
+  it('uses the API total-pages header when it is available', async () => {
+    mockFetch().mockResolvedValue(Response.json(
+      [meal(12, 'Pancakes')],
+      { headers: { 'X-Total-Pages': '7' } },
+    ));
+
+    expect(await getRecipePage('all', 2)).toEqual({
+      recipes: [
+        { id: '12', title: 'Pancakes', imageSrc: '/meals/12.jpg', href: '/recipes/12', cuisine: '' },
+      ],
+      totalPages: 7,
+    });
+  });
+
+  it('keeps the explorer loadable when the API does not include page metadata', async () => {
+    mockFetch().mockResolvedValue(Response.json([meal(12, 'Pancakes')]));
+
+    const result = await getRecipePage('all', 1);
+
+    expect(result.totalPages).toBe(1);
+    expect(result.recipes).toHaveLength(1);
+  });
+
+  it('discovers all pages when the API does not provide a page count', async () => {
+    const request = mockFetch().mockImplementation(async input => {
+      const page = Number(new URL(String(input)).searchParams.get('page'));
+      const length = page < 3 ? 50 : 12;
+      const recipes = Array.from({ length }, (_, index) =>
+        meal((page - 1) * 50 + index + 1, `Recipe ${(page - 1) * 50 + index + 1}`),
+      );
+      return Response.json(recipes);
+    });
+
+    const result = await getRecipePage('all', 1);
+
+    expect(result.totalPages).toBe(3);
+    expect(request).toHaveBeenCalledTimes(3);
+  });
+
   it('requests the supplied category and page and maps the first result for each ID', async () => {
     const request = mockFetch().mockResolvedValue(Response.json([
       { ...meal(12, 'Pancakes'), strArea: '  Canadian  ' },

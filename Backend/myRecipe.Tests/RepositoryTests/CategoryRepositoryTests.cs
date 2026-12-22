@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text;
+using System.Text.Json;
 using Moq;
 using Moq.Protected;
 using NUnit.Framework;
@@ -54,8 +55,8 @@ public class CategoryRepositoryTests
 
         var result = await _testRepository.GetRecipes("Seafood", 1);
 
-        Assert.That(result, Is.Not.Empty);
-        Assert.That(result.Count, Is.EqualTo(1));
+        Assert.That(result.Recipes, Is.Not.Empty);
+        Assert.That(result.Recipes.Count, Is.EqualTo(1));
     }
 
     [Test]
@@ -72,7 +73,7 @@ public class CategoryRepositoryTests
         var result = await _testRepository.GetRecipes("Seafood", 1);
 
         Assert.That(
-            result.Select(meal => meal.IdMeal),
+            result.Recipes.Select(meal => meal.IdMeal),
             Does.Contain("52929"));
     }
 
@@ -90,7 +91,7 @@ public class CategoryRepositoryTests
         var result = await _testRepository.GetRecipes("Seafood", 1);
 
         Assert.That(
-            result.Select(meal => meal.IdMeal),
+            result.Recipes.Select(meal => meal.IdMeal),
             Does.Not.Contain("52772"));
     }
 
@@ -108,9 +109,9 @@ public class CategoryRepositoryTests
 
         var result = await _testRepository.GetRecipes("Seafood", 1);
 
-        Assert.That(result, Is.Not.Empty);
+        Assert.That(result.Recipes, Is.Not.Empty);
 
-        foreach (CategoryRecipe meal in result)
+        foreach (CategoryRecipe meal in result.Recipes)
         {
             Assert.Multiple(() =>
             {
