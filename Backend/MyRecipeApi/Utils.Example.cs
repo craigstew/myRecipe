@@ -6,6 +6,10 @@ internal class UtilsExample
 	public static T DeserializeFromFile<T>(string filePath)
 	{
 		var json = File.ReadAllText(filePath);
-		return JsonSerializer.Deserialize<T>(json);
+
+		return JsonSerializer.Deserialize<T>(json)
+			?? throw new InvalidOperationException(
+				$"Could not deserialize JSON from file: {filePath}"
+			);
 	}
 }
