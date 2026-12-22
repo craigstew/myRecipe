@@ -47,8 +47,11 @@ public class UsersRecipesRepositoryTests
         MealCountry = "Italian",
         StrInstructions = "Boil pasta. Add sauce.",
         StrMealThumb = "https://example.com/pasta.png",
-        Ingredients = new List<string> { "Pasta", "Tomato sauce" },
-        IngredientMeasurements = new List<string> { "200g", "1 jar" }
+        Ingredients = new List<UserRecipeIngredient>
+        {
+            new() { UserRecipeId = IdMeal, SortOrder = 0, Name = "Pasta", Amount = 200, Unit = "g" },
+            new() { UserRecipeId = IdMeal, SortOrder = 1, Name = "Tomato sauce", Amount = 1, Unit = "jar" }
+        }
     };
 
     private static CreateRecipeRequest BuildUpdateRequest() => new CreateRecipeRequest
@@ -58,8 +61,11 @@ public class UsersRecipesRepositoryTests
         MealCountry = "Italian",
         StrInstructions = "Boil pasta. Add more sauce.",
         StrMealThumb = "https://example.com/updated-pasta.png",
-        Ingredients = new List<string> { "Pasta", "Extra tomato sauce" },
-        IngredientMeasurements = new List<string> { "250g", "2 jars" }
+        Ingredients = new List<RecipeIngredientDto>
+        {
+            new() { Name = "Pasta", Amount = 250, Unit = "g" },
+            new() { Name = "Extra tomato sauce", Amount = 2, Unit = "jar" }
+        }
     };
 
     [Test]
@@ -178,15 +184,23 @@ public class UsersRecipesRepositoryTests
         Assert.That(result.MealCountry, Is.EqualTo(request.MealCountry));
         Assert.That(result.StrInstructions, Is.EqualTo(request.StrInstructions));
         Assert.That(result.StrMealThumb, Is.EqualTo(request.StrMealThumb));
-        Assert.That(result.Ingredients, Is.EqualTo(request.Ingredients));
-        Assert.That(result.IngredientMeasurements,
-            Is.EqualTo(request.IngredientMeasurements));
+        Assert.That(
+            result.Ingredients.Select(ingredient =>
+                (ingredient.Name, ingredient.Amount, ingredient.Unit)),
+            Is.EqualTo(request.Ingredients.Select(ingredient =>
+                (ingredient.Name, ingredient.Amount, ingredient.Unit)))
+        );
 
         var savedRecipe = await _db.Recipes
             .SingleAsync(recipe => recipe.IdMeal == 100001);
 
         Assert.That(savedRecipe.MealName, Is.EqualTo(request.MealName));
-        Assert.That(savedRecipe.Ingredients, Is.EqualTo(request.Ingredients));
+        Assert.That(
+            savedRecipe.Ingredients.Select(ingredient =>
+                (ingredient.Name, ingredient.Amount, ingredient.Unit)),
+            Is.EqualTo(request.Ingredients.Select(ingredient =>
+                (ingredient.Name, ingredient.Amount, ingredient.Unit)))
+        );
     }
 
     [Test]

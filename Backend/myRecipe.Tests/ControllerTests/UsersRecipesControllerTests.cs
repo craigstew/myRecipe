@@ -36,8 +36,11 @@ public class UsersRecipesControllerTests
         MealCategory = "Pasta",
         MealCountry = "Italian",
         StrInstructions = "Boil pasta. Add sauce.",
-        Ingredients = new List<string> { "Pasta", "Tomato sauce" },
-        IngredientMeasurements = new List<string> { "200g", "1 jar" }
+        Ingredients = new List<UserRecipeIngredient>
+        {
+            new() { UserRecipeId = IdMeal, SortOrder = 0, Name = "Pasta", Amount = 200, Unit = "g" },
+            new() { UserRecipeId = IdMeal, SortOrder = 1, Name = "Tomato sauce", Amount = 1, Unit = "jar" }
+        }
     };
 
     private static CreateRecipeRequest BuildRequest() => new CreateRecipeRequest
@@ -46,8 +49,11 @@ public class UsersRecipesControllerTests
         MealCategory = "Pasta",
         MealCountry = "Italian",
         StrInstructions = "Boil pasta. Add more sauce.",
-        Ingredients = new List<string> { "Pasta", "Tomato sauce" },
-        IngredientMeasurements = new List<string> { "200g", "2 jars" }
+        Ingredients = new List<RecipeIngredientDto>
+        {
+            new() { Name = "Pasta", Amount = 200, Unit = "g" },
+            new() { Name = "Tomato sauce", Amount = 2, Unit = "jar" }
+        }
     };
 
     // ---------- Authorize attribute ----------

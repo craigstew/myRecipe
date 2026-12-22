@@ -9,6 +9,5 @@ public class CreateRecipeResponse
     public string MealCountry { get; set; }
     public string StrInstructions { get; set; }
     public string StrMealThumb { get; set; } = "https://static.thenounproject.com/png/food-icon-7535516-512.png";
-    public List<string> Ingredients { get; set; }
-    public List<string> IngredientMeasurements { get; set; }
+    public List<RecipeIngredientDto> Ingredients { get; set; } = new();
 }

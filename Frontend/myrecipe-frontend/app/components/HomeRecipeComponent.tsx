@@ -9,6 +9,7 @@ export interface HomeRecipe {
   description?: string;
   imageSrc: string;
   href?: string;
+  unoptimized?: boolean;
 }
 
 export default function HomeRecipeComponent({
@@ -16,6 +17,7 @@ export default function HomeRecipeComponent({
   description,
   imageSrc,
   href,
+  unoptimized,
 }: HomeRecipe) {
   const card = (
     <article className="flex h-full flex-col overflow-hidden rounded-3xl border border-[#dce7e1] bg-white">
@@ -29,6 +31,7 @@ export default function HomeRecipeComponent({
             src={imageSrc}
             alt=""
             fill
+            unoptimized={unoptimized}
             sizes="(min-width: 1280px) 395px, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 84vw"
             className="object-cover"
           />

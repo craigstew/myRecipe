@@ -34,8 +34,11 @@ public class CreateRecipeControllerTests
         MealCategory = "Pasta",
         MealCountry = "Italian",
         StrInstructions = "Boil pasta. Add sauce.",
-        Ingredients = new List<string> { "Pasta", "Tomato sauce" },
-        IngredientMeasurements = new List<string> { "200g", "1 jar" }
+        Ingredients = new List<RecipeIngredientDto>
+        {
+            new() { Name = "Pasta", Amount = 200, Unit = "g" },
+            new() { Name = "Tomato sauce", Amount = 1, Unit = "jar" }
+        }
     };
 
     [Test]
@@ -63,8 +66,7 @@ public class CreateRecipeControllerTests
             MealCategory = request.MealCategory,
             MealCountry = request.MealCountry,
             StrInstructions = request.StrInstructions,
-            Ingredients = request.Ingredients,
-            IngredientMeasurements = request.IngredientMeasurements
+            Ingredients = request.Ingredients
         };
 
         _mockService.Setup(s => s.CreateUserRecipe(request, 5)).ReturnsAsync(expected);
