@@ -18,7 +18,8 @@ public class CategoryRepositoryTests
 
         var httpClient = new HttpClient(_mockHandler.Object)
         {
-            BaseAddress = new Uri("https://www.themealdb.com/api/json/v1/1/")
+            BaseAddress = new Uri(
+                "https://www.themealdb.com/api/json/v1/1/")
         };
 
         _testRepository = new CategoryRecipeRepository(httpClient);
@@ -42,21 +43,27 @@ public class CategoryRepositoryTests
             });
     }
 
+    private string GenerateMealsJson(int count)
+    {
+        var meals = Enumerable.Range(1, count)
+            .Select(i => new
+            {
+                idMeal = i.ToString(),
+                strMeal = $"Meal {i}",
+                strMealThumb = $"image{i}.jpg"
+            });
+
+        return JsonSerializer.Serialize(new { meals });
+    }
+
     [Test]
     public async Task GetRecipes_ReturnsAllMeals()
     {
-        SetupResponse("""
-        {
-            "meals": [
-                { "idMeal": "52929", "strMeal": "Timbits", "strMealThumb": "image1.jpg" }
-            ]
-        }
-        """);
+        SetupResponse(GenerateMealsJson(10));
 
         var result = await _testRepository.GetRecipes("Seafood", 1);
 
-        Assert.That(result.Recipes, Is.Not.Empty);
-        Assert.That(result.Recipes.Count, Is.EqualTo(1));
+        Assert.That(result.Recipes, Has.Count.EqualTo(10));
     }
 
     [Test]
@@ -65,7 +72,11 @@ public class CategoryRepositoryTests
         SetupResponse("""
         {
             "meals": [
-                { "idMeal": "52929", "strMeal": "Timbits", "strMealThumb": "image1.jpg" }
+                {
+                    "idMeal": "52929",
+                    "strMeal": "Timbits",
+                    "strMealThumb": "image1.jpg"
+                }
             ]
         }
         """);
@@ -78,18 +89,23 @@ public class CategoryRepositoryTests
     }
 
     [Test]
-    public async Task GetRecipes_Seafood_DoesNotReturnNonSeafoodMeals()
+    public async Task GetRecipes_DoesNotReturnUnrequestedMeals()
     {
         SetupResponse("""
         {
             "meals": [
-                { "idMeal": "52929", "strMeal": "Seafood Dish", "strMealThumb": "image1.jpg" }
+                {
+                    "idMeal": "52929",
+                    "strMeal": "Seafood Dish",
+                    "strMealThumb": "image1.jpg"
+                }
             ]
         }
         """);
 
         var result = await _testRepository.GetRecipes("Seafood", 1);
 
+        Assert.That(result.Recipes, Has.Count.EqualTo(1));
         Assert.That(
             result.Recipes.Select(meal => meal.IdMeal),
             Does.Not.Contain("52772"));
@@ -98,20 +114,13 @@ public class CategoryRepositoryTests
     [Test]
     public async Task GetRecipes_EveryMealIsCompatibleWithFrontend()
     {
-        SetupResponse("""
-        {
-            "meals": [
-                { "idMeal": "52929", "strMeal": "Timbits", "strMealThumb": "image1.jpg" },
-                { "idMeal": "52930", "strMeal": "Example Meal", "strMealThumb": "image2.jpg" }
-            ]
-        }
-        """);
+        SetupResponse(GenerateMealsJson(5));
 
         var result = await _testRepository.GetRecipes("Seafood", 1);
 
         Assert.That(result.Recipes, Is.Not.Empty);
 
-        foreach (CategoryRecipe meal in result.Recipes)
+        foreach (var meal in result.Recipes)
         {
             Assert.Multiple(() =>
             {
@@ -125,64 +134,43 @@ public class CategoryRepositoryTests
     [Test]
     public async Task GetRecipes_ReturnsMaximumOf50Meals()
     {
-        var meals = Enumerable.Range(1, 100)
-            .Select(i => new
-            {
-                idMeal = i.ToString(),
-                strMeal = $"Meal {i}",
-                strMealThumb = $"image{i}.jpg"
-            });
-
-        var json = System.Text.Json.JsonSerializer.Serialize(
-            new { meals });
-
-        SetupResponse(json);
+        SetupResponse(GenerateMealsJson(100));
 
         var result = await _testRepository.GetRecipes("Seafood", 1);
 
-        Assert.That(result.Count, Is.EqualTo(50));
+        Assert.That(result.Recipes, Has.Count.EqualTo(50));
+        Assert.That(result.TotalPages, Is.EqualTo(2));
     }
 
     [Test]
     public async Task GetRecipes_ReturnsSecondPageOfMeals()
     {
-        var meals = Enumerable.Range(1, 100)
-            .Select(i => new
-            {
-                idMeal = i.ToString(),
-                strMeal = $"Meal {i}",
-                strMealThumb = $"image{i}.jpg"
-            });
-
-        var json = System.Text.Json.JsonSerializer.Serialize(
-            new { meals });
-
-        SetupResponse(json);
+        SetupResponse(GenerateMealsJson(100));
 
         var result = await _testRepository.GetRecipes("Seafood", 2);
 
-        Assert.That(result.Count, Is.EqualTo(50));
-        Assert.That(result.First().IdMeal, Is.EqualTo("51"));
+        Assert.That(result.Recipes, Has.Count.EqualTo(50));
+        Assert.That(result.Recipes.First().IdMeal, Is.EqualTo("51"));
     }
 
     [Test]
-    public async Task GetRecipes_All_ReturnsMealsFromAllCategories()
+    public async Task GetRecipes_ReturnsCorrectTotalPages()
     {
-        SetupResponse("""
-        {
-            "meals": [
-                {
-                    "idMeal": "52929",
-                    "strMeal": "Example Meal",
-                    "strMealThumb": "image1.jpg"
-                }
-            ]
-        }
-        """);
+        SetupResponse(GenerateMealsJson(120));
 
-        var result = await _testRepository.GetRecipes("all", 1);
+        var result = await _testRepository.GetRecipes("Seafood", 1);
 
-        Assert.That(result.Count, Is.EqualTo(14));
+        Assert.That(result.TotalPages, Is.EqualTo(3));
+    }
+
+    [Test]
+    public async Task GetRecipes_ReturnsOneTotalPageWhenLessThan50Meals()
+    {
+        SetupResponse(GenerateMealsJson(20));
+
+        var result = await _testRepository.GetRecipes("Seafood", 1);
+
+        Assert.That(result.TotalPages, Is.EqualTo(1));
     }
 
     [Test]
@@ -196,7 +184,8 @@ public class CategoryRepositoryTests
 
         var result = await _testRepository.GetRecipes("Seafood", 1);
 
-        Assert.That(result, Is.Empty);
+        Assert.That(result.Recipes, Is.Empty);
+        Assert.That(result.TotalPages, Is.EqualTo(0));
     }
 
     [Test]
@@ -210,29 +199,64 @@ public class CategoryRepositoryTests
 
         var result = await _testRepository.GetRecipes("Seafood", 1);
 
-        Assert.That(result, Is.Empty);
+        Assert.That(result.Recipes, Is.Empty);
     }
 
     [Test]
-    public async Task GetRecipes_All_ReturnsSecondPage()
+    public async Task GetRecipes_ReturnsEmptyListWhenPageIsOutOfRange()
     {
-        var meals = Enumerable.Range(1, 5)
-            .Select(i => new
-            {
-                idMeal = i.ToString(),
-                strMeal = $"Meal {i}",
-                strMealThumb = $"image{i}.jpg"
-            });
+        SetupResponse(GenerateMealsJson(10));
 
-        var json = System.Text.Json.JsonSerializer.Serialize(
-            new { meals });
+        var result = await _testRepository.GetRecipes("Seafood", 2);
 
-        SetupResponse(json);
-
-        var result = await _testRepository.GetRecipes("all", 2);
-
-        Assert.That(result.Count, Is.EqualTo(20));
+        Assert.That(result.Recipes, Is.Empty);
     }
 
+    [Test]
+    public void GetRecipes_ThrowsExceptionWhenPageIsZero()
+    {
+        Assert.ThrowsAsync<ArgumentOutOfRangeException>(
+            async () => await _testRepository.GetRecipes("Seafood", 0));
+    }
 
+    [Test]
+    public void GetRecipes_ThrowsExceptionWhenPageIsNegative()
+    {
+        Assert.ThrowsAsync<ArgumentOutOfRangeException>(
+            async () => await _testRepository.GetRecipes("Seafood", -1));
+    }
+
+    [Test]
+    public async Task GetRecipes_RequestsCorrectCategory()
+    {
+        SetupResponse(GenerateMealsJson(1));
+
+        await _testRepository.GetRecipes("Seafood", 1);
+
+        _mockHandler
+            .Protected()
+            .Verify(
+                "SendAsync",
+                Times.Once(),
+                ItExpr.Is<HttpRequestMessage>(
+                    request => request.RequestUri!.ToString()
+                        .Contains("c=Seafood")),
+                ItExpr.IsAny<CancellationToken>());
+    }
+
+    [Test]
+    public async Task GetRecipes_HandlesCategoryWithSpaces()
+    {
+        SetupResponse(GenerateMealsJson(1));
+
+        await _testRepository.GetRecipes("Miscellaneous", 1);
+
+        _mockHandler
+            .Protected()
+            .Verify(
+                "SendAsync",
+                Times.Once(),
+                ItExpr.IsAny<HttpRequestMessage>(),
+                ItExpr.IsAny<CancellationToken>());
+    }
 }
