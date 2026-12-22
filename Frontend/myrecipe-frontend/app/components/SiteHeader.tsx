@@ -51,7 +51,10 @@ export default function SiteHeader() {
   ];
 
   function isActive(href: string) {
-    return pathname === href || (href === '/recipes' && pathname.startsWith('/recipes/'));
+    return (
+      pathname === href ||
+      (href === '/recipes' && pathname.startsWith('/recipes/'))
+    );
   }
 
   return (
@@ -61,7 +64,9 @@ export default function SiteHeader() {
         className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-[#cbdcd3] text-[#164A3D] hover:bg-[#E1EFE7] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#164A3D] md:hidden"
         aria-controls="primary-navigation"
         aria-expanded={isMenuOpen}
-        aria-label={isMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+        aria-label={
+          isMenuOpen ? 'Close navigation menu' : 'Open navigation menu'
+        }
         onClick={() => setIsMenuOpen((open) => !open)}
       >
         <svg
@@ -117,9 +122,14 @@ export default function SiteHeader() {
 
         {isAuthenticated && (
           <>
-            <span className="px-4 py-3 text-sm text-[#164A3D]">
-              Welcome, {user?.name}
-            </span>
+            <Link href={'/me'}>
+              <span
+                className={`inline-flex min-h-12 w-full items-center justify-center rounded-lg px-4 py-3 text-base font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#164A3D] md:w-auto md:px-7 md:text-lg`}
+              >
+                Welcome, {user?.name}
+              </span>
+            </Link>
+
             <button
               type="button"
               onClick={() => {
