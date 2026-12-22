@@ -6,7 +6,7 @@ public class UserRecipe
     [Key]
     public int IdMeal { get; set; }
     public int UserID { get; set; }
-    public User User {get; set; }
+    public User? User {get; set; }
     public string MealName { get; set; } = string.Empty;
     public string MealCategory { get; set; } = string.Empty;
     public string MealCountry { get; set; } = string.Empty;
