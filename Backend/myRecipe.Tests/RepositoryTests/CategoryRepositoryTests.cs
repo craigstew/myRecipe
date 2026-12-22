@@ -123,20 +123,116 @@ public class CategoryRepositoryTests
     }
 
     [Test]
-    public async Task GetRecipes_ReturnsTotalPagesForTheFullCategory()
+    public async Task GetRecipes_ReturnsMaximumOf50Meals()
     {
-        var meals = Enumerable.Range(1, 51)
-            .Select(id => new
+        var meals = Enumerable.Range(1, 100)
+            .Select(i => new
             {
-                idMeal = id.ToString(),
-                strMeal = $"Meal {id}",
-                strMealThumb = "image.jpg"
+                idMeal = i.ToString(),
+                strMeal = $"Meal {i}",
+                strMealThumb = $"image{i}.jpg"
             });
-        SetupResponse(JsonSerializer.Serialize(new { meals }));
+
+        var json = System.Text.Json.JsonSerializer.Serialize(
+            new { meals });
+
+        SetupResponse(json);
 
         var result = await _testRepository.GetRecipes("Seafood", 1);
 
-        Assert.That(result.Recipes, Has.Count.EqualTo(50));
-        Assert.That(result.TotalPages, Is.EqualTo(2));
+        Assert.That(result.Count, Is.EqualTo(50));
     }
+
+    [Test]
+    public async Task GetRecipes_ReturnsSecondPageOfMeals()
+    {
+        var meals = Enumerable.Range(1, 100)
+            .Select(i => new
+            {
+                idMeal = i.ToString(),
+                strMeal = $"Meal {i}",
+                strMealThumb = $"image{i}.jpg"
+            });
+
+        var json = System.Text.Json.JsonSerializer.Serialize(
+            new { meals });
+
+        SetupResponse(json);
+
+        var result = await _testRepository.GetRecipes("Seafood", 2);
+
+        Assert.That(result.Count, Is.EqualTo(50));
+        Assert.That(result.First().IdMeal, Is.EqualTo("51"));
+    }
+
+    [Test]
+    public async Task GetRecipes_All_ReturnsMealsFromAllCategories()
+    {
+        SetupResponse("""
+        {
+            "meals": [
+                {
+                    "idMeal": "52929",
+                    "strMeal": "Example Meal",
+                    "strMealThumb": "image1.jpg"
+                }
+            ]
+        }
+        """);
+
+        var result = await _testRepository.GetRecipes("all", 1);
+
+        Assert.That(result.Count, Is.EqualTo(14));
+    }
+
+    [Test]
+    public async Task GetRecipes_ReturnsEmptyListWhenMealsAreNull()
+    {
+        SetupResponse("""
+        {
+            "meals": null
+        }
+        """);
+
+        var result = await _testRepository.GetRecipes("Seafood", 1);
+
+        Assert.That(result, Is.Empty);
+    }
+
+    [Test]
+    public async Task GetRecipes_ReturnsEmptyListWhenNoMealsExist()
+    {
+        SetupResponse("""
+        {
+            "meals": []
+        }
+        """);
+
+        var result = await _testRepository.GetRecipes("Seafood", 1);
+
+        Assert.That(result, Is.Empty);
+    }
+
+    [Test]
+    public async Task GetRecipes_All_ReturnsSecondPage()
+    {
+        var meals = Enumerable.Range(1, 5)
+            .Select(i => new
+            {
+                idMeal = i.ToString(),
+                strMeal = $"Meal {i}",
+                strMealThumb = $"image{i}.jpg"
+            });
+
+        var json = System.Text.Json.JsonSerializer.Serialize(
+            new { meals });
+
+        SetupResponse(json);
+
+        var result = await _testRepository.GetRecipes("all", 2);
+
+        Assert.That(result.Count, Is.EqualTo(20));
+    }
+
+
 }
