@@ -21,6 +21,13 @@ builder.Services.AddDbContext<MyRecipeDbContext>(options =>
 var recipeApiUrl = builder.Configuration.GetConnectionString("RECIPEAPI")
     ?? throw new InvalidOperationException("RECIPEAPI connection string is missing.");
 
+var recipeApiUrl = builder.Configuration.GetConnectionString("RECIPEAPI");
+
+if (string.IsNullOrWhiteSpace(recipeApiUrl))
+{
+    throw new InvalidOperationException("RECIPEAPI connection string is missing.");
+}
+
 builder.Services.AddHttpClient("RecipeApi", client =>
 {
     client.BaseAddress = new Uri(recipeApiUrl);
