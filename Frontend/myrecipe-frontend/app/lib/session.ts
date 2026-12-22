@@ -1,10 +1,9 @@
-import type { AuthResponse, User } from '@/app/types/auth';
+import type { AuthResponse } from '@/app/types/auth';
 
 // Keep credentials and profile together so other tabs never read a partial update.
 export const sessionKey = 'myRecipe.session';
 
-interface Session {
-  user: User;
+interface Session extends AuthResponse {
   expiresAt: number;
 }
 
@@ -31,7 +30,7 @@ export function setSession(response: AuthResponse): Session | null {
   if (expiresAt <= Date.now()) return null;
 
   localStorage.setItem(sessionKey, JSON.stringify(response));
-  return { user: response.user, expiresAt };
+  return { ...response, expiresAt };
 }
 
 export function getSession(): Session | null {
@@ -47,7 +46,7 @@ export function getSession(): Session | null {
       typeof user.name === 'string' &&
       typeof user.email === 'string'
     ) {
-      return { user, expiresAt };
+      return { user, bearerToken, expiresAt };
     }
   } catch {
     // Discard unreadable local data.
