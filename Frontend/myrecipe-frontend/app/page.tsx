@@ -3,31 +3,12 @@ import HomeRecipeCarousel from './components/HomeRecipeCarousel';
 import SearchRecipeName from './components/SearchRecipeName';
 import { FaHeart } from 'react-icons/fa';
 import Link from 'next/link';
-import { getRecipes } from './recipes/getRecipes';
-
-const collections = [
-  { category: 'all', title: 'Featured recipes' },
-  { category: 'Breakfast', title: 'Breakfast ideas' },
-  { category: 'Seafood', title: 'Fresh from the sea' },
-  { category: 'Vegan', title: 'Vegan favourites' },
-  { category: 'Dessert', title: 'Desserts' },
-];
+import { getHomeRecipes } from './recipes/getHomeRecipes';
 
 async function FoodRecipes() {
-  const results = await Promise.all(
-    collections.map(async ({ category, title }) => {
-      try {
-        const recipes = await getRecipes(category, 1);
-        return { title, recipes };
-      } catch (error) {
-        console.warn(`Could not load ${category} recipes.`, error);
-        return { title, recipes: [] };
-      }
-    }),
-  );
+  const { recipes, highlights } = await getHomeRecipes();
 
-  const rows = results.filter(row => row.recipes.length > 0);
-  if (!rows.length) {
+  if (!recipes.length) {
     return (
       <section className="flex flex-col items-start gap-5 rounded-2xl border border-[#cbdcd3] bg-white p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
         <div role="status">
@@ -53,23 +34,10 @@ async function FoodRecipes() {
     );
   }
 
-  const recipes = rows.flatMap(row => row.recipes);
-  const searchRecipes = new Map(recipes.map(recipe => [recipe.id, recipe]));
-  const [featured, ...categories] = results;
-  const highlights = categories.map(row => ({
-    title: row.title,
-    picks: row.recipes.slice(0, 12),
-  }));
-  const displayed = new Set(highlights.flatMap(row => row.picks.map(recipe => recipe.id)));
-  highlights.unshift({
-    title: featured.title,
-    picks: featured.recipes.filter(recipe => !displayed.has(recipe.id)).slice(0, 12),
-  });
-
   return (
     <>
-      <SearchRecipeName recipes={Array.from(searchRecipes.values())} />
-      {highlights.map(({ title, picks }) => picks.length > 0 && (
+      <SearchRecipeName recipes={recipes} />
+      {highlights.map(({ title, picks }) => (
         <HomeRecipeCarousel key={title} title={title} recipes={picks} />
       ))}
       <div className="flex flex-col items-center gap-3">

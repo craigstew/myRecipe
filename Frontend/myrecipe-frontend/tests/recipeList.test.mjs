@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vitest';
 import { exploreRecipes, mapRecipes } from '../app/recipes/recipeList.ts';
 
 const meals = Array.from({ length: 25 }, (_, i) => ({
