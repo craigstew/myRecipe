@@ -48,7 +48,7 @@ export default function RecipeGrid({ recipes, userId, pending }: GridProps) {
   }
 
   return (
-    <ul id="recipes" aria-busy={pending} className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    <ul id="recipes" aria-busy={pending} className="grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
       {recipes.map((recipe) => {
         const state = status[recipe.id];
         const saved = state === 'saved';

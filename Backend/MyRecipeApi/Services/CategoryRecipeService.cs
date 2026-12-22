@@ -1,6 +1,6 @@
 public interface ICategoryRecipeService
 {
-    Task<List<CategoryRecipe>> GetRecipes(string category, int page);
+    Task<CategoryRecipePage> GetRecipes(string category, int page);
 }
 
 public class CategoryRecipeService: ICategoryRecipeService
@@ -13,10 +13,9 @@ public class CategoryRecipeService: ICategoryRecipeService
         _categoryRecipeRepository = categoryRecipeRepository;
     }
 
-    public async Task<List<CategoryRecipe>> GetRecipes(string category, int page)
+    public async Task<CategoryRecipePage> GetRecipes(string category, int page)
     {
-        var allRecipes = await _categoryRecipeRepository.GetRecipes(category, page);
-        return allRecipes;
+        return await _categoryRecipeRepository.GetRecipes(category, page);
     }
 
 }

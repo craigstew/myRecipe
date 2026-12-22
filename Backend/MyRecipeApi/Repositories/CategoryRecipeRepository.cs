@@ -1,6 +1,6 @@
 public interface ICategoryRecipeRepository
 {
-    Task<List<CategoryRecipe>> GetRecipes(string category, int page);
+    Task<CategoryRecipePage> GetRecipes(string category, int page);
 }
 
 public class CategoryRecipeRepository: ICategoryRecipeRepository
@@ -12,7 +12,7 @@ public class CategoryRecipeRepository: ICategoryRecipeRepository
         _httpClient = httpClient;
     }
 
-    public async Task<List<CategoryRecipe>>GetRecipes(string category, int page)
+    public async Task<CategoryRecipePage> GetRecipes(string category, int page)
     {
         const int pageSize = 50;
 
@@ -83,19 +83,24 @@ public class CategoryRecipeRepository: ICategoryRecipeRepository
                 (recipes[i], recipes[j]) = (recipes[j], recipes[i]);
             }
 
-            return recipes
-                .Skip((page - 1) * pageSize)
-                .Take(pageSize)
-                .ToList();
+            return CreatePage(recipes, page, pageSize);
         }
 
         var response = await _httpClient
             .GetFromJsonAsync<CategoryRecipeResponse>($"filter.php?c={category}");
 
         var categoryRecipes = response?.Meals ?? new List<CategoryRecipe>();
-        return categoryRecipes
+        return CreatePage(categoryRecipes, page, pageSize);
+    }
+
+    private static CategoryRecipePage CreatePage(List<CategoryRecipe> recipes, int page, int pageSize)
+    {
+        var totalPages = (recipes.Count + pageSize - 1) / pageSize;
+        var pageRecipes = recipes
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
             .ToList();
+
+        return new CategoryRecipePage(pageRecipes, totalPages);
     }
 }
