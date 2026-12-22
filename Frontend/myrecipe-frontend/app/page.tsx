@@ -37,8 +37,8 @@ async function FoodRecipes() {
   return (
     <>
       <SearchRecipeName recipes={recipes} />
-      {highlights.map(({ title, picks }) => (
-        <HomeRecipeCarousel key={title} title={title} recipes={picks} />
+      {highlights.map(({ category, title, picks }) => (
+        <HomeRecipeCarousel key={title} category={category} title={title} recipes={picks} />
       ))}
       <div className="flex flex-col items-center gap-3">
         <Link
