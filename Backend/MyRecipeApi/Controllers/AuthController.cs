@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 public interface IAuthController
 {
     Task<IActionResult> Login([FromBody] LoginRequest body);
+    Task<IActionResult> Register([FromBody] RegisterRequest body);
 }
 
 [ApiController]

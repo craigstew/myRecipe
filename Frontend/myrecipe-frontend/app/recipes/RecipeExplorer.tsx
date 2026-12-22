@@ -4,13 +4,15 @@ import { MotionConfig } from 'motion/react';
 import { useSearchParams } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { GoSearch } from 'react-icons/go';
-import HomeRecipeComponent from '../components/HomeRecipeComponent';
+import { useAuth } from '../hooks/useAuth';
+import RecipeGrid from './RecipeGrid';
 import { exploreRecipes, type Recipe } from './recipeList';
 
 const fieldClass =
   'h-12 min-w-0 rounded-xl border border-[#cbdcd3] bg-white px-4 text-base focus:border-[#146657] focus:outline-hidden focus:ring-1 focus:ring-[#146657]';
 
 export default function RecipeExplorer({ recipes }: { recipes: Recipe[] }) {
+  const { user } = useAuth();
   const params = useSearchParams();
   const [search, setSearch] = useState(params.get('q') ?? '');
   const [pending, startTransition] = useTransition();
@@ -92,13 +94,7 @@ export default function RecipeExplorer({ recipes }: { recipes: Recipe[] }) {
             No recipes found. Try another name or clear your filters.
           </p>
         ) : (
-          <ul id="recipes" aria-busy={pending} className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {visible.map((recipe) => (
-              <li className="min-w-0" key={recipe.id}>
-                <HomeRecipeComponent {...recipe} />
-              </li>
-            ))}
-          </ul>
+          <RecipeGrid key={user?.userId} userId={user?.userId} recipes={visible} pending={pending} />
         )}
         {visible.length < total && (
           <button
