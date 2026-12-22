@@ -49,6 +49,17 @@ public class MyRecipeDbContextTests
         Assert.That(_db.Recipes.Count(), Is.GreaterThan(0));
 
     [Test]
+    public void RecipeIngredients_AreSeededWithStructuredAmounts() =>
+        Assert.That(
+            _db.RecipeIngredients.Any(ingredient =>
+                ingredient.Name == "penne pasta" &&
+                ingredient.Amount == 300 &&
+                ingredient.Unit == "g"
+            ),
+            Is.True
+        );
+
+    [Test]
     public void UserFavourites_AreSeeded() =>
         Assert.That(_db.UserFavourites.Count(), Is.GreaterThan(0));
 

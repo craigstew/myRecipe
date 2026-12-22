@@ -21,12 +21,14 @@ public class UsersRecipesRepository: IUsersRecipesRepository
     {
         return await _database.Recipes
             .Where(user => user.UserID == userId)
+            .Include(recipe => recipe.Ingredients.OrderBy(ingredient => ingredient.SortOrder))
             .ToListAsync();
     }
 
     public async Task<UserRecipe?> GetUsersSingleRecipe(int userId, int IdMeal)
     {
         return await _database.Recipes
+            .Include(recipe => recipe.Ingredients.OrderBy(ingredient => ingredient.SortOrder))
             .FirstOrDefaultAsync(recipe => recipe.UserID == userId && recipe.IdMeal == IdMeal);
     }
 
@@ -49,6 +51,7 @@ public class UsersRecipesRepository: IUsersRecipesRepository
     public async Task<UserRecipe?> UpdateRecipe(int userId, int IdMeal, CreateRecipeRequest recipe)
     {
         var existingRecipe = await _database.Recipes
+            .Include(recipe => recipe.Ingredients)
             .FirstOrDefaultAsync(recipe => recipe.UserID == userId && recipe.IdMeal == IdMeal);
 
         if (existingRecipe is null)
@@ -61,8 +64,17 @@ public class UsersRecipesRepository: IUsersRecipesRepository
         existingRecipe.MealCountry = recipe.MealCountry;
         existingRecipe.StrInstructions = recipe.StrInstructions;
         existingRecipe.StrMealThumb = recipe.StrMealThumb;
-        existingRecipe.Ingredients = recipe.Ingredients;
-        existingRecipe.IngredientMeasurements = recipe.IngredientMeasurements;
+        _database.RecipeIngredients.RemoveRange(existingRecipe.Ingredients);
+        existingRecipe.Ingredients = recipe.Ingredients
+            .Select((ingredient, index) => new UserRecipeIngredient
+            {
+                UserRecipeId = IdMeal,
+                SortOrder = index,
+                Name = ingredient.Name,
+                Amount = ingredient.Amount,
+                Unit = ingredient.Unit
+            })
+            .ToList();
 
         await _database.SaveChangesAsync();
 

@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
 public class UserRecipe
 {
@@ -11,6 +12,11 @@ public class UserRecipe
     public string MealCountry { get; set; }
     public string StrInstructions { get; set; }
     public string StrMealThumb { get; set; } = "https://static.thenounproject.com/png/food-icon-7535516-512.png";
-    public List<string> Ingredients { get; set; }
-    public List<string> IngredientMeasurements { get; set; }
+    public List<UserRecipeIngredient> Ingredients { get; set; } = new();
+
+    [JsonIgnore]
+    public List<string> LegacyIngredients { get; set; } = new();
+
+    [JsonIgnore]
+    public List<string> LegacyIngredientMeasurements { get; set; } = new();
 }

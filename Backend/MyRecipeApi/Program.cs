@@ -8,7 +8,15 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 builder.Services.AddSwaggerGen();
-builder.Services.AddDbContext<MyRecipeDbContext>();
+var recipeDatabaseConnectionString = builder.Configuration.GetConnectionString("RecipeDatabase");
+if (string.IsNullOrWhiteSpace(recipeDatabaseConnectionString))
+{
+    throw new InvalidOperationException("Connection string 'RecipeDatabase' is not configured.");
+}
+
+builder.Services.AddDbContext<MyRecipeDbContext>(options =>
+    options.UseNpgsql(recipeDatabaseConnectionString)
+);
 
 builder.Services.AddHttpClient("RecipeApi", client =>
 {

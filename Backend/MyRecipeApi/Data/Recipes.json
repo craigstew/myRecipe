@@ -8,24 +8,14 @@
     "StrInstructions": "Bring a large pot of salted water to the boil. Cook the pasta according to the packet instructions. Meanwhile, heat olive oil in a frying pan over medium heat. Add the diced chicken and cook until golden and fully cooked. Add the minced garlic and cook for another minute. Pour in the double cream and stir in the grated Parmesan cheese. Season with salt and black pepper. Allow the sauce to simmer until it thickens. Add the cooked pasta and stir until fully coated in the sauce. Serve with extra Parmesan cheese.",
     "StrMealThumb": "https://static.thenounproject.com/png/food-icon-7535516-512.png",
     "Ingredients": [
-      "2 pieces chicken breast",
-      "300 grams penne pasta",
-      "200 ml double cream",
-      "3 cloves garlic",
-      "50 grams Parmesan cheese",
-      "2 tablespoons olive oil",
-      "1 teaspoon salt",
-      "1 teaspoon black pepper"
-    ],
-    "IngredientMeasurements": [
-      "2 chicken breasts (approximately 400g)",
-      "300g",
-      "200ml",
-      "3 cloves",
-      "50g",
-      "2 tablespoons (30ml)",
-      "1 teaspoon (5g)",
-      "1 teaspoon (2g)"
+      { "UserRecipeId": 1, "SortOrder": 0, "Name": "chicken breast", "Amount": 2, "Unit": "piece" },
+      { "UserRecipeId": 1, "SortOrder": 1, "Name": "penne pasta", "Amount": 300, "Unit": "g" },
+      { "UserRecipeId": 1, "SortOrder": 2, "Name": "double cream", "Amount": 200, "Unit": "ml" },
+      { "UserRecipeId": 1, "SortOrder": 3, "Name": "garlic", "Amount": 3, "Unit": "clove" },
+      { "UserRecipeId": 1, "SortOrder": 4, "Name": "Parmesan cheese", "Amount": 50, "Unit": "g" },
+      { "UserRecipeId": 1, "SortOrder": 5, "Name": "olive oil", "Amount": 2, "Unit": "tbsp" },
+      { "UserRecipeId": 1, "SortOrder": 6, "Name": "salt", "Amount": 1, "Unit": "tsp" },
+      { "UserRecipeId": 1, "SortOrder": 7, "Name": "black pepper", "Amount": 1, "Unit": "tsp" }
     ]
   },
   {
@@ -37,24 +27,14 @@
     "StrInstructions": "Preheat the oven to 200°C. In a small bowl, combine the honey, soy sauce, minced garlic and lemon juice. Place the salmon fillets on a baking tray lined with baking paper. Pour the honey garlic mixture over the salmon, making sure each fillet is coated. Season with salt and black pepper. Bake for 12-15 minutes or until the salmon is cooked through. Meanwhile, steam the broccoli until tender. Serve the salmon with the broccoli and drizzle any remaining sauce over the top.",
     "StrMealThumb": "https://static.thenounproject.com/png/food-icon-7535516-512.png",
     "Ingredients": [
-      "2 pieces salmon fillets",
-      "3 tablespoons honey",
-      "2 tablespoons soy sauce",
-      "2 cloves garlic",
-      "1 tablespoon lemon juice",
-      "200 grams broccoli",
-      "1 teaspoon salt",
-      "1 teaspoon black pepper"
-    ],
-    "IngredientMeasurements": [
-      "2 fillets (approximately 300g)",
-      "3 tablespoons (60g)",
-      "2 tablespoons (30ml)",
-      "2 cloves",
-      "1 tablespoon (15ml)",
-      "200g",
-      "1 teaspoon (5g)",
-      "1 teaspoon (2g)"
+      { "UserRecipeId": 2, "SortOrder": 0, "Name": "salmon fillets", "Amount": 2, "Unit": "piece" },
+      { "UserRecipeId": 2, "SortOrder": 1, "Name": "honey", "Amount": 3, "Unit": "tbsp" },
+      { "UserRecipeId": 2, "SortOrder": 2, "Name": "soy sauce", "Amount": 2, "Unit": "tbsp" },
+      { "UserRecipeId": 2, "SortOrder": 3, "Name": "garlic", "Amount": 2, "Unit": "clove" },
+      { "UserRecipeId": 2, "SortOrder": 4, "Name": "lemon juice", "Amount": 1, "Unit": "tbsp" },
+      { "UserRecipeId": 2, "SortOrder": 5, "Name": "broccoli", "Amount": 200, "Unit": "g" },
+      { "UserRecipeId": 2, "SortOrder": 6, "Name": "salt", "Amount": 1, "Unit": "tsp" },
+      { "UserRecipeId": 2, "SortOrder": 7, "Name": "black pepper", "Amount": 1, "Unit": "tsp" }
     ]
   }
 ]

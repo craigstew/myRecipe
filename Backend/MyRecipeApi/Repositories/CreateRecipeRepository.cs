@@ -22,8 +22,13 @@ public class CreateRecipeRepository: ICreateRecipeRepository
             MealCountry = body.MealCountry,
             StrInstructions = body.StrInstructions,
             StrMealThumb = body.StrMealThumb,
-            Ingredients = body.Ingredients,
-            IngredientMeasurements = body.IngredientMeasurements
+            Ingredients = body.Ingredients.Select((ingredient, index) => new UserRecipeIngredient
+            {
+                Name = ingredient.Name,
+                Amount = ingredient.Amount,
+                Unit = ingredient.Unit,
+                SortOrder = index
+            }).ToList()
         };
 
         _database.Recipes.Add(newRecipe);
@@ -38,8 +43,7 @@ public class CreateRecipeRepository: ICreateRecipeRepository
             MealCountry = body.MealCountry,
             StrInstructions = body.StrInstructions,
             StrMealThumb = body.StrMealThumb,
-            Ingredients = body.Ingredients,
-            IngredientMeasurements = body.IngredientMeasurements
+            Ingredients = body.Ingredients
         };
 
     }
