@@ -16,71 +16,7 @@ public class RecipeAIService : IRecipeAIService
     private readonly string _baseUrl;
     private readonly string _model;
 
-    public RecipeAIService(
-        HttpClient httpClient,
-        IConfiguration configuration,
-        IRecipeService recipeService)
-    {
-        _httpClient = httpClient;
-        _recipeService = recipeService;
-
-        _apiKey = configuration["Nvidia:ApiKey"]
-            ?? throw new InvalidOperationException("NVIDIA API key missing.");
-
-        _baseUrl = configuration["Nvidia:BaseUrl"]
-            ?? throw new InvalidOperationException("NVIDIA base URL missing.");
-
-        _model = configuration["Nvidia:Model"]
-            ?? throw new InvalidOperationException("NVIDIA model missing.");
-    }
-
-    public async Task<RecipeAIResponse> SuggestRecipes(List<string> ingredients)
-    {
-        var cleanIngredients = ingredients
-            .Where(x => !string.IsNullOrWhiteSpace(x))
-            .Select(x => x.Trim().ToLower())
-            .Distinct()
-            .ToList();
-
-        if (!cleanIngredients.Any())
-            return new RecipeAIResponse
-            {
-                Message = "Please enter a valid ingredient, such as chicken or rice",
-                NeedsMoreIngredients = true
-            };
-
-        // get max top 10 recipes (by overlapping ingreds) from given ingredients
-        var availableRecipes =
-            await _recipeService.GetRecipesByIngredients(
-                cleanIngredients);
-
-        if (!availableRecipes.Any())
-            return new RecipeAIResponse
-            {
-                Message = "I couldn't find any recipes using those ingredients. Try entering some different ingredients.",
-                NeedsMoreIngredients = true
-            };
-
-        // get data in a format to give to AI
-        var recipeData = availableRecipes.Select(recipe => new
-        {
-            id = recipe.IdMeal,
-            name = recipe.StrMeal,
-            cuisine = recipe.StrArea,
-            ingredients = GetRecipeIngredients(recipe)
-        }).ToList();
-
-        var requestBody = new
-        {
-            model = _model,
-
-            messages = new[]
-            {
-                new
-                {
-                    role = "system",
-
-                    content = """    
+    private const string SystemPrompt = """    
                     You are an intelligent recipe recommendation assistant.
 
                     The user provides a list of ingredients they currently have.
@@ -124,17 +60,101 @@ public class RecipeAIService : IRecipeAIService
                         "message": "Chicken is versatile! Could you provide a few more ingredients, such as rice, pasta or vegetables?",
                         "needsMoreIngredients": true
                     }
-                    """
+                    """;
+    private static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        PropertyNameCaseInsensitive = true
+    };
+
+    public RecipeAIService(
+        HttpClient httpClient,
+        IConfiguration configuration,
+        IRecipeService recipeService)
+    {
+        _httpClient = httpClient;
+        _recipeService = recipeService;
+
+        _apiKey = configuration["Nvidia:ApiKey"]
+            ?? throw new InvalidOperationException("NVIDIA API key missing.");
+
+        _baseUrl = configuration["Nvidia:BaseUrl"]
+            ?? throw new InvalidOperationException("NVIDIA base URL missing.");
+
+        _model = configuration["Nvidia:Model"]
+            ?? throw new InvalidOperationException("NVIDIA model missing.");
+    }
+
+    public async Task<RecipeAIResponse> SuggestRecipes(List<string> ingredients)
+    {
+        var cleanIngredients = CleanIngredients(ingredients);
+
+        var validationResult = ValidateIngredients(cleanIngredients);
+
+        if (validationResult != null)
+            return validationResult;
+
+        var availableRecipes = await GetAvailableRecipes(cleanIngredients);
+
+        validationResult = ValidateAvailableRecipes(availableRecipes);
+
+        if (validationResult != null)
+            return validationResult;
+
+        var recipeData = CreateRecipeData(availableRecipes);
+        var requestBody = CreateRequestBody(cleanIngredients, recipeData);
+        var responseJson = await SendAIRequest(requestBody);
+
+        var aiResult = ParseAIResponse(responseJson);
+
+        return ProcessAIResponse(aiResult, availableRecipes);
+    }
+
+    private static List<string> CleanIngredients(List<string> ingredients)
+    {
+        return ingredients
+            .Where(x => !string.IsNullOrWhiteSpace(x))
+            .Select(x => x.Trim().ToLowerInvariant())
+            .Distinct()
+            .ToList();
+    }
+
+    private async Task<List<Recipe>> GetAvailableRecipes(List<string> ingredients)
+    {
+        return await _recipeService.GetRecipesByIngredients(
+            ingredients);
+    }
+
+    private static object CreateRecipeData(List<Recipe> availableRecipes)
+    {
+        return availableRecipes.Select(recipe => new
+        {
+            id = recipe.IdMeal,
+            name = recipe.StrMeal,
+            cuisine = recipe.StrArea,
+            ingredients = GetRecipeIngredients(recipe)
+        }).ToList();
+    }
+
+    private object CreateRequestBody(List<string> ingredients, object recipeData)
+    {
+        return new {
+            model = _model,
+
+            messages = new[]
+            {
+                new
+                {
+                    role = "system",
+                    content = SystemPrompt
                 },
 
                 new
                 {
                     role = "user",
-
                     content = $"""
                         My available ingredients are: 
 
-                        {string.Join(", ", cleanIngredients)}
+                        {string.Join(", ", ingredients)}
 
                         Available recipes:
 
@@ -148,12 +168,15 @@ public class RecipeAIService : IRecipeAIService
             // any higher reasoning effort uses all tokens for reasoning
             reasoning_effort = "none"
         };
+    }
 
-        // send nvidia request
+    private async Task<string> SendAIRequest(object requestBody)
+    {
         var url = $"{_baseUrl.TrimEnd('/')}/chat/completions";
 
         using var request = new HttpRequestMessage(
-            HttpMethod.Post, url);
+            HttpMethod.Post,
+            url);
 
         request.Headers.Authorization =
             new AuthenticationHeaderValue("Bearer", _apiKey);
@@ -167,27 +190,33 @@ public class RecipeAIService : IRecipeAIService
 
         if (!response.IsSuccessStatusCode)
         {
-            throw new HttpRequestException($"NVIDIA API request failed with status code {(int)response.StatusCode}");
+            throw new HttpRequestException(
+                $"NVIDIA API request failed with status code {(int)response.StatusCode}");
         }
 
-        var responseJson = await response.Content.ReadAsStringAsync();
-        
-        // read response
+        return await response.Content.ReadAsStringAsync();
+    }
+
+    private static RecipeAIResponse? ParseAIResponse(
+        string responseJson)
+    {
         using var document = JsonDocument.Parse(responseJson);
 
         var root = document.RootElement;
 
-        if (!root.TryGetProperty("choices", out var choices) || choices.GetArrayLength() == 0)
+        if (!root.TryGetProperty("choices", out var choices)
+            || choices.GetArrayLength() == 0)
         {
-            throw new InvalidOperationException($"NVIDIA returned no choices.");
+            throw new InvalidOperationException(
+                "NVIDIA returned no choices.");
         }
 
         var message = choices[0].GetProperty("message");
 
-        // check whether content exists
         if (!message.TryGetProperty("content", out var content))
         {
-            throw new InvalidOperationException($"NVIDIA response has no content field.");
+            throw new InvalidOperationException(
+                "NVIDIA response has no content field.");
         }
 
         var aiResponse = content.ValueKind == JsonValueKind.String
@@ -196,59 +225,35 @@ public class RecipeAIService : IRecipeAIService
 
         if (string.IsNullOrWhiteSpace(aiResponse))
         {
-            throw new InvalidOperationException($"NVIDIA returned empty content.");
+            throw new InvalidOperationException(
+                "NVIDIA returned empty content.");
         }
-
-        // deserialize selected recipe IDs
-        RecipeAIResponse? aiResult;
 
         try
         {
-            aiResult = JsonSerializer.Deserialize<RecipeAIResponse>(
-                aiResponse,
-                new JsonSerializerOptions
-                {
-                    PropertyNameCaseInsensitive = true
-                });
+            return JsonSerializer.Deserialize<RecipeAIResponse>(aiResponse, JsonOptions);
         }
         catch (JsonException)
         {
             throw new InvalidOperationException(
                 "The AI returned an invalid recipe response.");
         }
+    }
 
-        if (aiResult == null)
-        {
-            return new RecipeAIResponse
-            {
-               Message = "Sorry, I couldn't generate recipe suggestions. Please try again." 
-            };
-        }
-            
-        if (aiResult.NeedsMoreIngredients)
-            return aiResult;
-        
-        if (aiResult.Recipes == null)
-        {
-           return new RecipeAIResponse
-            {
-                Message = "I couldn't find suitable recipe suggestions. Try adding some different ingredients."
-            }; 
-        }
-
-        // only return results that are actual valid ids
-        var selectedIds = aiResult.Recipes
+     private static List<Recipe> MatchRecipes(
+        List<string> selectedIds,
+        List<Recipe> availableRecipes)
+    {
+        var validIds = selectedIds
             .Where(id => !string.IsNullOrWhiteSpace(id))
             .ToHashSet();
 
-        aiResult.MatchingRecipes = availableRecipes
-            .Where(recipe => selectedIds.Contains(recipe.IdMeal))
+        return availableRecipes
+            .Where(recipe => validIds.Contains(recipe.IdMeal))
             .ToList();
-
-        return aiResult;
     }
 
-    private List<string> GetRecipeIngredients(Recipe recipe)
+    private static List<string> GetRecipeIngredients(Recipe recipe)
     {
         return new[]
         {
@@ -278,4 +283,65 @@ public class RecipeAIService : IRecipeAIService
         .ToList();
     }
 
+    private static RecipeAIResponse? ValidateIngredients(
+        List<string> ingredients)
+    {
+        if (ingredients.Any())
+            return null;
+
+        return new RecipeAIResponse
+        {
+            Message = "Please enter a valid ingredient, such as chicken or rice",
+            NeedsMoreIngredients = true
+        };
+    }
+
+    private static RecipeAIResponse? ValidateAvailableRecipes(
+        List<Recipe> recipes)
+    {
+        if (recipes.Any())
+            return null;
+
+        return new RecipeAIResponse
+        {
+            Message = "I couldn't find any recipes using those ingredients. Try entering some different ingredients.",
+            NeedsMoreIngredients = true
+        };
+    }
+
+    private static RecipeAIResponse ProcessAIResponse(
+        RecipeAIResponse? aiResult,
+        List<Recipe> availableRecipes)
+    {
+        if (aiResult == null)
+            return CreateAIErrorResponse();
+
+        if (aiResult.NeedsMoreIngredients)
+            return aiResult;
+
+        if (aiResult.Recipes == null)
+            return CreateNoSuggestionsResponse();
+
+        aiResult.MatchingRecipes = MatchRecipes(
+            aiResult.Recipes,
+            availableRecipes);
+
+        return aiResult;
+    }
+
+    private static RecipeAIResponse CreateAIErrorResponse()
+    {
+        return new RecipeAIResponse
+        {
+            Message = "Sorry, I couldn't generate recipe suggestions. Please try again."
+        };
+    }
+
+    private static RecipeAIResponse CreateNoSuggestionsResponse()
+    {
+        return new RecipeAIResponse
+        {
+            Message = "I couldn't find suitable recipe suggestions. Try adding some different ingredients."
+        };
+    }
 }
