@@ -13,10 +13,10 @@ export async function getHomeRecipes() {
     collections.map(async ({ category, title }) => {
       try {
         const recipes = await getRecipes(category, 1);
-        return { title, recipes };
+        return { category, title, recipes };
       } catch (error) {
         console.warn(`Could not load ${category} recipes.`, error);
-        return { title, recipes: [] };
+        return { category, title, recipes: [] };
       }
     }),
   );
@@ -26,11 +26,13 @@ export async function getHomeRecipes() {
   // Reserve each category's visible picks before filling the featured row.
   const [featured, ...categories] = results;
   const highlights = categories.map(row => ({
+    category: row.category,
     title: row.title,
     picks: row.recipes.slice(0, 12),
   }));
   const displayed = new Set(highlights.flatMap(row => row.picks.map(recipe => recipe.id)));
   highlights.unshift({
+    category: 'all',
     title: featured.title,
     picks: featured.recipes.filter(recipe => !displayed.has(recipe.id)).slice(0, 12),
   });

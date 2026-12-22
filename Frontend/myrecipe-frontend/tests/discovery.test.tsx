@@ -85,25 +85,29 @@ describe('homepage carousels', () => {
   });
 
   it('links each card to its recipe and omits arrows for one item', () => {
-    render(<HomeRecipeCarousel title="Desserts" recipes={recipes.slice(2)} />);
+    render(<HomeRecipeCarousel title="Desserts" category="Dessert" recipes={recipes.slice(2)} />);
     const row = within(screen.getByRole('region', { name: 'Desserts' }));
     expect(row.getByRole('link', { name: /Apple pie/ }).getAttribute('href')).toBe('/recipes/3');
+    expect(row.getByRole('link', { name: 'View all Dessert recipes' }).getAttribute('href'))
+      .toBe('/recipes?category=Dessert');
     expect(row.queryByRole('button')).toBeNull();
   });
 
   it('shows an empty state without an empty list or controls', () => {
-    render(<HomeRecipeCarousel title="Breakfast" recipes={[]} />);
+    render(<HomeRecipeCarousel title="Breakfast" category="Breakfast" recipes={[]} />);
     expect(screen.getByText(/No recipes available/)).toBeTruthy();
     expect(screen.queryByRole('list')).toBeNull();
     expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.getByRole('link', { name: 'View all Breakfast recipes' }).getAttribute('href'))
+      .toBe('/recipes?category=Breakfast');
   });
 
   it('moves only the chosen row by a card and gap and disables arrows at the ends', async () => {
     const user = userEvent.setup();
     render(
       <>
-        <HomeRecipeCarousel title="Seafood" recipes={recipes.slice(0, 2)} />
-        <HomeRecipeCarousel title="Desserts" recipes={recipes.slice(2)} />
+        <HomeRecipeCarousel title="Seafood" category="Seafood" recipes={recipes.slice(0, 2)} />
+        <HomeRecipeCarousel title="Desserts" category="Dessert" recipes={recipes.slice(2)} />
       </>,
     );
     const list = screen.getByRole('list', { name: 'Seafood' });

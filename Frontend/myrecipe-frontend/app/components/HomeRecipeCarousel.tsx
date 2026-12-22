@@ -3,6 +3,7 @@
 import { MotionConfig, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { GoArrowLeft, GoArrowRight } from 'react-icons/go';
+import Link from 'next/link';
 import HomeRecipeComponent, { type HomeRecipe } from './HomeRecipeComponent';
 
 const arrowClassName =
@@ -10,9 +11,11 @@ const arrowClassName =
 
 export default function HomeRecipeCarousel({
   title,
+  category,
   recipes,
 }: {
   title: string;
+  category: string;
   recipes: readonly HomeRecipe[];
 }) {
   const viewportRef = useRef<HTMLUListElement>(null);
@@ -116,6 +119,14 @@ export default function HomeRecipeCarousel({
         ) : (
           <p className="text-[#4b615a]">No recipes available.</p>
         )}
+        <div className="mt-3 flex justify-end">
+          <Link
+            href={`/recipes?category=${encodeURIComponent(category)}`}
+            className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#146657] px-5 py-3 text-center font-semibold text-white transition-colors hover:bg-[#104f43] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#146657]"
+          >
+            {category === 'all' ? 'View all recipes' : `View all ${category} recipes`}
+          </Link>
+        </div>
       </section>
     </MotionConfig>
   );
