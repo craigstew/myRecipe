@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import RecipeFavouriteButton from '../RecipeFavouriteButton';
 
 type Recipe = {
   [key: string]: string | null;
@@ -116,16 +117,17 @@ export default async function RecipePage({
                 follow the steps below.
               </p>
 
-              <div className="mt-6 flex flex-wrap gap-2">
-                <span className="rounded-full bg-[#e5f0e8] px-4 py-2 text-sm font-semibold text-[#245b4d]">
+              <div className="mt-6 flex w-full flex-wrap items-center gap-2">
+                <span className="inline-flex min-h-11 items-center rounded-full bg-[#e5f0e8] px-4 text-sm font-semibold text-[#245b4d]">
                   {ingredients.length}{' '}
                   {ingredients.length === 1 ? 'ingredient' : 'ingredients'}
                 </span>
                 {recipe.strArea && (
-                  <span className="rounded-full border border-[#d8e5dc] bg-white/75 px-4 py-2 text-sm font-medium text-[#52665d]">
+                  <span className="inline-flex min-h-11 items-center rounded-full border border-[#d8e5dc] bg-white/75 px-4 text-sm font-medium text-[#52665d]">
                     {recipe.strArea}
                   </span>
                 )}
+                <RecipeFavouriteButton recipeId={recipe.idMeal} title={recipe.strMeal} />
               </div>
             </div>
           </header>
