@@ -89,7 +89,7 @@ public class FavouriteRepositoryTests
 
         Assert.That(result.UserId, Is.EqualTo(3));
         Assert.That(result.IdMeal, Is.EqualTo("12345"));
-        Assert.That(await _db.UserFavourites.AnyAsync(favouriteadd => favouriteadd.FavouriteId == result.FavouriteId), Is.True); //Checks test db for any instand of mealid 12345//
+        Assert.That(await _db.UserFavourites.AnyAsync(favouriteadd => favouriteadd.FavouriteId == result.FavouriteId), Is.True); //Checks test db for any instand of IdMeal 12345//
     }
 
     [Test] 

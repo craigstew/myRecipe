@@ -34,6 +34,12 @@ builder.Services.AddScoped<IRecipeService, RecipeService>();
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddScoped<IPasswordHelper, PasswordHelper>();
 
+builder.Services.AddScoped<ICreateRecipeService, CreateRecipeService>();
+builder.Services.AddScoped<ICreateRecipeRepository, CreateRecipeRepository>();
+
+builder.Services.AddScoped<IUsersRecipesService, UsersRecipesService>();
+builder.Services.AddScoped<IUsersRecipesRepository, UsersRecipesRepository>();
+
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IAuthRepository, AuthRepository>();
 
