@@ -3,68 +3,45 @@ import HomeRecipeCarousel from './components/HomeRecipeCarousel';
 import SearchRecipeName from './components/SearchRecipeName';
 import { FaHeart } from 'react-icons/fa';
 import Link from 'next/link';
+import { getRecipes } from './recipes/getRecipes';
 
-type ApiRecipe = {
-  idMeal: string;
-  strMeal: string;
-  strMealThumb: string;
-};
+const collections = [
+  { category: 'all', title: 'Featured recipes' },
+  { category: 'Breakfast', title: 'Breakfast ideas' },
+  { category: 'Seafood', title: 'Fresh from the sea' },
+  { category: 'Vegan', title: 'Vegan favourites' },
+  { category: 'Dessert', title: 'Desserts' },
+];
 
-function isApiRecipe(recipe: unknown): recipe is ApiRecipe {
-  if (typeof recipe !== 'object' || recipe === null) return false;
-
-  return (
-    'idMeal' in recipe &&
-    typeof recipe.idMeal === 'string' &&
-    recipe.idMeal.trim().length > 0 &&
-    'strMeal' in recipe &&
-    typeof recipe.strMeal === 'string' &&
-    recipe.strMeal.trim().length > 0 &&
-    'strMealThumb' in recipe &&
-    typeof recipe.strMealThumb === 'string' &&
-    recipe.strMealThumb.trim().length > 0
+async function FoodRecipes() {
+  const results = await Promise.all(
+    collections.map(async ({ category, title }) => {
+      try {
+        const recipes = await getRecipes(category, 1);
+        return { title, recipes };
+      } catch (error) {
+        console.warn(`Could not load ${category} recipes.`, error);
+        return { title, recipes: [] };
+      }
+    }),
   );
-}
 
-async function getSeafoodRecipes(): Promise<ApiRecipe[] | null> {
-  try {
-    const baseUrl = process.env.API_BASE_URL;
-    if (!baseUrl) throw new Error('API_BASE_URL is missing.');
-
-    const res = await fetch(new URL('/api/recipes', baseUrl), {
-      cache: 'no-store',
-      signal: AbortSignal.timeout(10_000),
-    });
-    if (!res.ok) throw new Error(`Recipes API returned ${res.status}`);
-    if (res.status === 204) return [];
-
-    const data: unknown = await res.json();
-    if (!Array.isArray(data) || !data.every(isApiRecipe)) {
-      throw new Error('Invalid recipe data.');
-    }
-    return data;
-  } catch (error) {
-    console.warn('Could not load seafood recipes.', error);
-    return null;
-  }
-}
-
-async function SeafoodRecipes() {
-  const data = await getSeafoodRecipes();
-  if (!data?.length) {
+  const rows = results.filter(row => row.recipes.length > 0);
+  if (!rows.length) {
     return (
       <section className="flex flex-col items-start gap-5 rounded-2xl border border-[#cbdcd3] bg-white p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
         <div role="status">
           <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">
-            {data === null
-              ? 'We couldn’t load the recipes'
-              : 'No seafood recipes are available right now'}
+            Recipes are unavailable right now
           </h2>
           <p className="mt-2 text-[#4b615a]">
             Try again in a moment or come back later.
           </p>
         </div>
-        <form action="/" method="get">
+        <form
+          action="/"
+          method="get"
+        >
           <button
             type="submit"
             className="min-h-12 cursor-pointer rounded-xl bg-[#146657] px-5 py-3 font-semibold whitespace-nowrap text-white transition-colors hover:bg-[#104f43] active:bg-[#0d4136] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#146657]"
@@ -76,23 +53,34 @@ async function SeafoodRecipes() {
     );
   }
 
-  const recipes = data.map((recipe) => ({
-    id: recipe.idMeal,
-    title: recipe.strMeal,
-    imageSrc: recipe.strMealThumb,
-    href: `/recipes/${recipe.idMeal}`,
+  const recipes = rows.flatMap(row => row.recipes);
+  const searchRecipes = new Map(recipes.map(recipe => [recipe.id, recipe]));
+  const [featured, ...categories] = results;
+  const highlights = categories.map(row => ({
+    title: row.title,
+    picks: row.recipes.slice(0, 12),
   }));
+  const displayed = new Set(highlights.flatMap(row => row.picks.map(recipe => recipe.id)));
+  highlights.unshift({
+    title: featured.title,
+    picks: featured.recipes.filter(recipe => !displayed.has(recipe.id)).slice(0, 12),
+  });
 
   return (
     <>
-      <SearchRecipeName recipes={recipes} />
-      <HomeRecipeCarousel recipes={recipes} />
-      <Link
-        href="/recipes"
-        className="self-center rounded-xl bg-[#146657] px-7 py-3 font-semibold text-white hover:bg-[#104f43] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#146657]"
-      >
-        Show More
-      </Link>
+      <SearchRecipeName recipes={Array.from(searchRecipes.values())} />
+      {highlights.map(({ title, picks }) => picks.length > 0 && (
+        <HomeRecipeCarousel key={title} title={title} recipes={picks} />
+      ))}
+      <div className="flex flex-col items-center gap-3">
+        <Link
+          href="/recipes"
+          className="rounded-xl bg-[#146657] px-7 py-3 font-semibold text-white hover:bg-[#104f43] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#146657]"
+        >
+          Explore more recipes
+        </Link>
+        <p className="text-sm text-[#52665d]">Recipes from TheMealDB</p>
+      </div>
     </>
   );
 }
@@ -103,16 +91,15 @@ export default function Home() {
       <div className="mx-auto flex flex-col gap-10 px-5 pt-12 pb-10 sm:gap-14 sm:px-8 sm:pt-16 lg:pt-20">
         <div className="flex max-w-3xl flex-col gap-3 sm:gap-4">
           <h1 className="text-4xl leading-[1.05] font-bold tracking-tight text-balance sm:text-7xl lg:text-8xl">
-            A little inspiration from the sea.
+            What’s cooking today?
           </h1>
           <p className="max-w-2xl text-base leading-relaxed text-[#4b615a] sm:text-lg">
-            Find a seafood recipe, open the details and save the ones you
-            love.
+            Find a recipe for breakfast, dinner or something sweet.
           </p>
         </div>
 
         <Suspense fallback={<p>Loading recipes…</p>}>
-          <SeafoodRecipes />
+          <FoodRecipes />
         </Suspense>
         <section
           aria-labelledby="save-recipes-heading"
@@ -127,7 +114,7 @@ export default function Home() {
             </h2>
             <p className="text-sm leading-relaxed text-[#d5ebe2] sm:text-base">
               Create a free account to save recipes and build your personal
-              seafood cookbook.
+              cookbook.
             </p>
           </div>
           <Link

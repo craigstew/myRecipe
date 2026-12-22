@@ -7,7 +7,7 @@ export const metadata = { title: 'Explore recipes | myRecipe' };
 async function Recipes() {
   const recipes = await getRecipes();
   if (!recipes.length) {
-    return <p role="status">No seafood recipes are available right now.</p>;
+    return <p role="status">No recipes are available right now.</p>;
   }
   return <RecipeExplorer recipes={recipes} />;
 }
@@ -18,7 +18,7 @@ export default function RecipesPage() {
       <h1 className="mb-8 text-4xl font-bold tracking-tight sm:text-6xl">
         Explore recipes
       </h1>
-      <Suspense fallback={<p role="status">Loading seafood recipes…</p>}>
+      <Suspense fallback={<p role="status">Loading recipes…</p>}>
         <Recipes />
       </Suspense>
     </main>
