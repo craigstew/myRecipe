@@ -40,7 +40,7 @@ export function SiteHeaderFallback() {
 export default function SiteHeader() {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, isAuthenticated, isLoading, signOut } = useAuth();
+  const { isAuthenticated, isLoading, signOut } = useAuth();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   if (isLoading) return <SiteHeaderFallback />;
@@ -122,12 +122,16 @@ export default function SiteHeader() {
 
         {isAuthenticated && (
           <>
-            <Link href={'/me'}>
-              <span
-                className={`inline-flex min-h-12 w-full items-center justify-center rounded-lg px-4 py-3 text-base font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#164A3D] md:w-auto md:px-7 md:text-lg`}
-              >
-                Welcome, {user?.name}
-              </span>
+            <Link
+              href="/me"
+              aria-current={pathname === '/me' ? 'page' : undefined}
+              className={`inline-flex min-h-12 w-full items-center justify-center rounded-lg px-4 py-3 text-base font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#164A3D] md:w-auto md:px-7 md:text-lg ${
+                pathname === '/me'
+                  ? 'bg-[#E1EFE7] text-[#164A3D]'
+                  : 'text-[#164A3D] hover:bg-[#edf6f0]'
+              }`}
+            >
+              Profile
             </Link>
 
             <button

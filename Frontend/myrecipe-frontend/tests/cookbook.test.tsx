@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { AuthProvider } from '@/app/context/AuthContext';
 import { setSession } from '@/app/lib/session';
 import Me from '@/app/me/page';
+import MeClient from '@/app/me/MeClient';
 import { mapRecipes } from '@/app/recipes/recipeList';
 import { meal, mockFetch, session } from './fixtures';
 
@@ -23,6 +24,15 @@ function renderCookbook() {
 
 beforeEach(() => {
   setSession(account);
+});
+
+it('shows the signed-in user profile above the cookbook', async () => {
+  mockFetch().mockResolvedValue(Response.json({ recipes: [], unavailableCount: 0 }));
+  render(<AuthProvider><MeClient initialTab="favourites" /></AuthProvider>);
+
+  expect(await screen.findByRole('img', { name: 'Default profile icon' })).toBeTruthy();
+  expect(screen.getByText(account.user.name)).toBeTruthy();
+  expect(screen.getByRole('heading', { name: 'My cookbook' })).toBeTruthy();
 });
 
 afterEach(() => {

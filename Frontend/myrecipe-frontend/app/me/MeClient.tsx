@@ -68,7 +68,26 @@ export default function MeClient({ initialTab }: { initialTab: TabType }) {
 
   return (
     <main key={user.userId} className="mx-auto w-full max-w-7xl flex-1 px-5 py-10 sm:px-8 sm:py-14">
-      <h1 className="text-4xl font-bold tracking-tight sm:text-6xl">My cookbook</h1>
+      <header className="mb-8 text-center">
+        <div className="mx-auto grid size-64 place-items-center rounded-full bg-[#e6f0ea]">
+          <svg
+            role="img"
+            aria-label="Default profile icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="size-32 text-[#146657]"
+          >
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4.5 21a7.5 7.5 0 0 1 15 0" />
+          </svg>
+        </div>
+        <p className="mt-5 text-5xl font-semibold text-[#164a3d]">{user.name}</p>
+        <h1 className="mt-16 text-4xl font-bold tracking-tight sm:text-5xl">My cookbook</h1>
+      </header>
 
       <MotionConfig reducedMotion="user">
         <div
