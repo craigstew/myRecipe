@@ -10,12 +10,6 @@ An ASP.NET Core Web API that combines a PostgreSQL with TheMealDb API for browsi
 * API Documentation: Swagger
 * External Integration: Named HttpClient (RecipeApi) querying TheMealDB (filter.php?c=Seafood and lookup.php?i={id})
 
-## Project File Structure
-
-FIX
-
-leaving this till everything is in so dw about this
-
 ## Prerequisets
 
 * .NET SDK (with dotnet-ef CLI tools installed)
@@ -39,7 +33,7 @@ leaving this till everything is in so dw about this
 
 1. Create and apply migrations from the MyRecipeApi directory to create MyRecipes and seed initial records:
 
-```
+```bash
 dotnet ef migrations add InitialCreate
 dotnet ef database update
 ```
@@ -49,18 +43,20 @@ _Note: Initial warnings on port 5432 can be ignored during the `database update`
 2. Verify seeded data to ensure database contains expected data by connecting to the database and querying the created tables.
 
 Access database:
-```
+
+```bash
 psql MyRecipes
 ```
 
 Run Query (`"TableName"` should be replaced with either `"Users"`, `"UserFavourites"` or `"Recipes"`):
-```
+
+```SQL
 SELECT * FROM "TableName"
 ```
 
 3. Start the API:
 
-```
+```bash
 dotnet run --project MyRecipeApi
 ```
 
@@ -69,22 +65,20 @@ dotnet run --project MyRecipeApi
 
 ## Endpoints
 
-| Endpoint                                        | Description                                                               |
-| ------------------------------------------------|---------------------------------------------------------------------------|
-| GET /api/recipes                                | Gets all seafood recipes from TheMealDb API                               |
-| ------------------------------------------------|---------------------------------------------------------------------------|
-| GET /api/recipes/{id}                           | Gets a specific seafood recipe from it's ID via TheMealDb API             |
-| ------------------------------------------------|---------------------------------------------------------------------------|
-| POST /api/auth/login                            | Allows users to authenticate and 'log in' to get access to                |
-|                                                 | authenticated endpoints                                                   |
-| ------------------------------------------------|---------------------------------------------------------------------------|
-| POST /api/auth/signup                           | Allows users to POST details to sign up to be an authenticated user       |
-| ------------------------------------------------|---------------------------------------------------------------------------|
-| POST /api/recipes/{recipeId}/favourite          | Allows users to save a recipe to a favourites list                        |
-| ------------------------------------------------|---------------------------------------------------------------------------|
-| DELETE /api/recipes/{recipeId}/favourite/delete | Removes a recipe from a user's favourites list                            |
-| ------------------------------------------------|---------------------------------------------------------------------------|
 
+| Endpoint | Description |
+| --- | --- |
+| `GET /api/recipes` | Gets all recipes from TheMealDb API |
+| `GET /api/recipes/{id}` | Gets a specific recipe from a recipe ID via TheMealDb API |
+| `POST /api/auth/login` | Allows users to authenticate and 'log in' to get access to authenticated endpoints |
+| `POST /api/auth/signup` | Allows users to POST details to sign up to be an authenticated user |
+| `POST /api/recipes/{recipeId}/favourite` | Allows users to save a recipe to a favourites list |
+| `DELETE /api/recipes/{recipeId}/favourite/delete` | Removes a recipe from a user's favourites list |
+| `POST /api/recipes/create` | Allows users to create a new recipe |
+| `GET /api/profile/{userId}/recipes` | Gets all user-created recipes |
+| `GET /api/profile/{userId}/recipe/{IdMeal}` | Gets a user-created recipe via its unique ID |
+| `DELETE /api/profile/{userId}/recipe/{IdMeal}` | Deletes a user-created recipe from their user-created recipes |
+| `PATCH /api/profile/{userId}/recipe/{IdMeal}` | Updates information for a user-created recipe |
 
 
 ## Testing
@@ -119,17 +113,25 @@ dotnet test Backend/myRecipe.Tests --filter MyRecipeDbContextTests
 ### Code coverage
 To generate a code coverage report, run the following commands from the backend directory:
 1. install ReportGenerator (first time only)
+
 ```bash
 dotnet tool install -g dotnet-reportgenerator-globaltool
 ```
+
 2. run tests and collect coverage
+
 ```bash
 dotnet test myRecipe.Tests/myRecipe.Tests.csproj --collect:"XPlat Code Coverage"
 ```
+
 3. generate html report (excluding migrations)
+
 ```bash
 reportgenerator -reports:"myRecipe.Tests/**/coverage.cobertura.xml" -targetdir:"coveragereport" -reporttypes:Html -classfilters:"-MyRecipeApi.Migrations.*"
+```
+
 4. view report (mac)
+
 ```bash
 open coveragereport/index.html
 ```
