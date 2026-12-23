@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="200" viewBox="0 0 260 200" fill="none">
+  <ellipse cx="130" cy="181" rx="80" ry="7" fill="#D7E8DF"/>
+  <g stroke="#173F35" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Steam and sparks -->
+    <path d="M98 48c-13-14 12-16 1-29m25 24c-14-13 13-21 0-35" stroke="#74AC98" stroke-width="4"/>
+    <path d="M39 53q2 13 13 15-11 2-13 15-2-13-13-15 11-2 13-15ZM219 59q2 10 11 12-9 2-11 12-2-10-11-12 9-2 11-12Z" fill="#FFCA58" stroke-width="2.5"/>
+    <path d="m61 44-6-8m14 5 1-9m151 119 8 5M34 144l-9 6" stroke="#41826B"/>
+    <circle cx="204" cy="23" r="3.5" fill="#FFAC66" stroke="none"/>
+    <circle cx="26" cy="99" r="3" fill="#6DA988" stroke="none"/>
+    <ellipse cx="130" cy="109" rx="72" ry="14" fill="#285E4F"/>
+    <!-- Carrot -->
+    <g transform="rotate(32 160 65)">
+      <path d="M155 49c-26-18-15-30-6-18-5-31 17-28 12-3 12-19 24-2 2 21Z" fill="#81B968"/>
+      <path d="M142 59c-3-22 39-23 36 1l-12 58h-13Z" fill="#FF9949"/>
+      <path d="M143 64h11m21 11h-8m-20 12h8" stroke="#B85424" stroke-width="3"/>
+      <path d="M150 55q4-5 10-4" stroke="#FFD39B" stroke-width="4"/>
+    </g>
+    <!-- Mushroom, tomato and greens -->
+    <g transform="rotate(-29 84 88)">
+      <path d="M74 85h21l5 31H69Z" fill="#FFF2CF"/>
+      <path d="M59 83c4-36 47-36 51 0 1 11-52 11-51 0Z" fill="#DCA575"/>
+      <path d="M68 77q3-8 11-10" stroke="#FFE2B2" stroke-width="5"/>
+    </g>
+    <path d="M109 112c-22-7-22-49 6-45l9 2c26-8 34 32 13 45" fill="#F67758"/>
+    <path d="M117 69q-1-8-8-13m-6 14 13-2 13-8-4 8 10 5-14-1-7 7 1-7Z" fill="#70B36D"/>
+    <path d="M101 90q0-5 4-8" stroke="#FFC4A8" stroke-width="5"/>
+    <path d="M144 112c-2-25 13-46 31-42 6-19 30-8 23 8 18 6 10 31-18 35Z" fill="#95CB7E"/>
+    <path d="m154 111 35-35m-19 19 1-12m7 4 12-1" stroke="#347354"/>
+    <!-- Enamel pot -->
+    <path d="M63 117H43c-15 0-14 20 2 20h22m130-20h20c15 0 14 20-2 20h-22" fill="#E9AA64"/>
+    <path d="M60 109q70 10 140 0l-6 43q-4 25-29 27-35 4-70 0-25-2-29-27Z" fill="#8FD1B5"/>
+    <path d="M193 117q-4 40-28 49-37 13-83 4 10 10 66 9 40-1 44-25l5-39Z" fill="#5FB394" stroke="none"/>
+    <path d="M57 103q72 9 146 0c8-1 8 12 0 13q-72 9-146 0c-8-1-8-14 0-13Z" fill="#C0EBD2"/>
+    <path d="m77 131 2 11m4 11 1 1" stroke="#D8F6E2" stroke-width="6"/>
+    <g fill="#173F35" stroke="none">
+      <ellipse cx="110" cy="142" rx="4" ry="5.5"/>
+      <ellipse cx="150" cy="142" rx="4" ry="5.5"/>
+      <ellipse cx="100" cy="151" rx="7" ry="4" fill="#FFAD93"/>
+      <ellipse cx="160" cy="151" rx="7" ry="4" fill="#FFAD93"/>
+    </g>
+    <path d="M123 149c3 7 11 7 14 0"/>
+  </g>
+</svg>

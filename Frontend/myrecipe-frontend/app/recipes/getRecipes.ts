@@ -6,7 +6,7 @@ type ApiRecipe = {
   strMealThumb: string;
 };
 
-function isApiRecipe(recipe: unknown): recipe is ApiRecipe {
+export function isApiRecipe(recipe: unknown): recipe is ApiRecipe {
   if (typeof recipe !== 'object' || recipe === null) return false;
 
   return (
