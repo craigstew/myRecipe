@@ -27,7 +27,7 @@ An ASP.NET Core Web API that combines a PostgreSQL with TheMealDb API for browsi
     openssl rand -base64 32
     ```
 
-3. Configure application settings: Add your external API URL and generated JWT key to an `appsettings.Development.json` file following the structure listed in `appsettings.Example.Development.json`.
+3. Configure application settings: Add your external API key, URL and model along with your generated JWT key to an `appsettings.Development.json` file following the structure listed in `appsettings.Example.Development.json`.
 
 ### Database Setup
 
